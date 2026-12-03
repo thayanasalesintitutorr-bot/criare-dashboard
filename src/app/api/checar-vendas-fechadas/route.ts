@@ -136,7 +136,13 @@ export async function GET(req: Request) {
     const metaHoje = metaInfo.metaDiaria
     const falta = Math.max(metaHoje - totalHoje, 0)
 
+    // Cada aviso mostra o total do dia ATÉ aquela venda: parte do que já tinha
+    // sido avisado e soma uma a uma, então o último fecha com o total do dia.
+    let totalAteAqui = totalHoje - novosEventos.reduce((acc, e) => acc + valorLead(e), 0)
+
     const mensagens = novosEventos.map((evento) => {
+      totalAteAqui += valorLead(evento)
+      const faltaAteAqui = Math.max(metaHoje - totalAteAqui, 0)
       const titulo =
         evento.tipo === 'venda' ? 'Venda fechada!' : evento.tipo === 'reabord' ? 'Reabordagem fechada!' : 'Consulta recebida!'
       const emoji = evento.tipo === 'venda' ? '💰' : evento.tipo === 'reabord' ? '🔁' : '🩺'
@@ -144,8 +150,8 @@ export async function GET(req: Request) {
       return (
         `${emoji} *${saudacao(hoje)}, equipe! ${titulo}*\n` +
         `${nomePaciente(evento)} — ${nomeProduto(evento)} — *${brl(valorLead(evento))}*\n` +
-        `Total do dia: ${brl(totalHoje)} · ` +
-        (falta > 0 ? `falta ${brl(falta)} pra meta de hoje (${brl(metaHoje)})` : `meta do dia batida! 🎉`)
+        `Total do dia: ${brl(totalAteAqui)} · ` +
+        (faltaAteAqui > 0 ? `falta ${brl(faltaAteAqui)} pra meta de hoje (${brl(metaHoje)})` : `meta do dia batida! 🎉`)
       )
     })
 
