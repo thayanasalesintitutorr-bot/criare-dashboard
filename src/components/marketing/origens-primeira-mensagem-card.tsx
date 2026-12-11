@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Funnel, Megaphone, Sparkles } from 'lucide-react'
 import { useFilters } from '@/store/use-filters'
+import { AvisoCopiaToast, useCopiarComAviso } from '@/components/marketing/aviso-copia'
 
 type DetalheItem = {
   nome: string
@@ -177,6 +178,7 @@ export function OrigensPrimeiraMensagemCard({
   const isApresentacao = viewMode === 'apresentacao'
   // Hover (ou toque/foco) abre o detalhe de uma origem por vez
   const [aberto, setAberto] = useState<string | null>(null)
+  const { aviso, copiar } = useCopiarComAviso()
 
   // Só as 10 maiores (a lista já vem ordenada por quantidade)
   const principais = origens.slice(0, TOP_ORIGENS)
@@ -289,9 +291,19 @@ export function OrigensPrimeiraMensagemCard({
                             Campanha
                           </span>
                         )}
+                        {/* Um clique no nome copia o valor da origem (o do Kommo/UTM,
+                            com underline) — não abre/fecha o detalhe da linha */}
                         <h4
-                          title={item.nome}
-                          className={`${isApresentacao ? 'text-[22px]' : 'text-[17px]'} min-w-0 truncate font-bold uppercase leading-snug text-[var(--foreground)]`}
+                          title={`${item.nome} — clique para copiar`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            copiar({
+                              texto: item.nome,
+                              titulo: ehCampanha(item.nome) ? 'Campanha copiada!' : 'Origem copiada!',
+                              detalhe: 'Pronto para colar',
+                            })
+                          }}
+                          className={`${isApresentacao ? 'text-[22px]' : 'text-[17px]'} min-w-0 cursor-copy truncate font-bold uppercase leading-snug text-[var(--foreground)] decoration-[var(--accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent)] hover:underline`}
                         >
                           {formatarOrigem(item.nome)}
                         </h4>
@@ -419,6 +431,8 @@ export function OrigensPrimeiraMensagemCard({
           })}
         </div>
       )}
+
+      <AvisoCopiaToast aviso={aviso} />
     </section>
   )
 }
