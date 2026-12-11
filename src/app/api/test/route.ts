@@ -309,8 +309,8 @@ const META_MENSAL_NPS = 25
 let metaDezembroAjustada = 500000
 
 // Meta dinâmica de "hoje" (igual à do card Perspectiva de venda e dos avisos
-// do Slack): o que falta pra meta do mês dividido pelos dias úteis que ainda
-// restam nele, já contando o que foi vendido até agora — recalculada a cada
+// do Slack): o que faltava pra meta do mês ao abrir o dia (vendas de hoje não
+// entram) dividido pelos dias úteis que restam nele, contando hoje — recalculada a cada
 // requisição (ver GET, logo após o Promise.all). Fora da janela nov/dez-2026
 // fica null e o filtro "Hoje"/"Ontem" cai na meta estática de sempre (mês ÷
 // dias úteis do mês).

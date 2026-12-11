@@ -101,6 +101,41 @@ function diasUteisNoIntervalo(refMes: Date, hoje: Date, inicio: Date, fim: Date)
   }
 }
 
+// Faturado do período dividido em "até ontem" e "hoje" — a meta do dia precisa
+// ser a mesma o dia inteiro (base = o que faltava ao abrir o dia). Se ela fosse
+// calculada já descontando as vendas de hoje, encolheria a cada venda e o
+// "meta do dia batida" apareceria antes da hora.
+async function faturamentoDoPeriodo(inicioPeriodo: Date, hoje: Date) {
+  const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1)
+
+  const [realizadoAteOntem, realizadoHoje] = await Promise.all([
+    calcularFaturamento(inicioPeriodo.toISOString(), inicioHoje.toISOString()),
+    calcularFaturamento(inicioHoje.toISOString(), amanha.toISOString()),
+  ])
+
+  return { realizado: realizadoAteOntem + realizadoHoje, realizadoAteOntem }
+}
+
+function hojeEhDiaUtil(hoje: Date) {
+  const chave = chaveData(hoje)
+  return diasDoMes(hoje).some((d) => d.util && chaveData(d.data) === chave)
+}
+
+// Meta do dia = o que faltava pra meta do período ao abrir o dia ÷ dias úteis
+// que restam, contando hoje. Em dia sem expediente (fim de semana/feriado) hoje
+// não entra na conta de dias, então vale o que falta agora.
+function metaDiariaDeHoje(
+  metaTotal: number,
+  realizado: number,
+  realizadoAteOntem: number,
+  diasUteisRestantes: number,
+  hoje: Date
+) {
+  const base = Math.max(metaTotal - (hojeEhDiaUtil(hoje) ? realizadoAteOntem : realizado), 0)
+  return diasUteisRestantes > 0 ? base / diasUteisRestantes : base
+}
+
 export async function calcularMetaDinamica(hoje: Date) {
   if (!dentroDaCampanha(hoje)) {
     // Fora da janela nov/dez-2026 (passado ou futuro) — cai na meta simples
@@ -120,11 +155,10 @@ export async function calcularMetaDinamica(hoje: Date) {
     }
   }
 
-  const amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1)
   const emNovembro = hoje <= FIM_NOVEMBRO
 
   if (emNovembro) {
-    const realizado = await calcularFaturamento(INICIO_CAMPANHA.toISOString(), amanha.toISOString())
+    const { realizado, realizadoAteOntem } = await faturamentoDoPeriodo(INICIO_CAMPANHA, hoje)
     const falta = Math.max(META_NOVEMBRO - realizado, 0)
     const { restantes: diasUteisRestantes, passados: diasUteisPassados } = diasUteisNoIntervalo(
       INICIO_CAMPANHA,
@@ -134,7 +168,7 @@ export async function calcularMetaDinamica(hoje: Date) {
     )
 
     return {
-      metaDiaria: diasUteisRestantes > 0 ? falta / diasUteisRestantes : falta,
+      metaDiaria: metaDiariaDeHoje(META_NOVEMBRO, realizado, realizadoAteOntem, diasUteisRestantes, hoje),
       realizado,
       falta,
       diasUteisRestantes,
@@ -150,7 +184,7 @@ export async function calcularMetaDinamica(hoje: Date) {
   const realizadoNovembro = await calcularFaturamento(INICIO_CAMPANHA.toISOString(), INICIO_DEZEMBRO.toISOString())
   const metaDezembro = Math.max(META_DEZEMBRO_BASE + (META_NOVEMBRO - realizadoNovembro), 0)
 
-  const realizado = await calcularFaturamento(INICIO_DEZEMBRO.toISOString(), amanha.toISOString())
+  const { realizado, realizadoAteOntem } = await faturamentoDoPeriodo(INICIO_DEZEMBRO, hoje)
   const falta = Math.max(metaDezembro - realizado, 0)
   const { restantes: diasUteisRestantes, passados: diasUteisPassados } = diasUteisNoIntervalo(
     INICIO_DEZEMBRO,
@@ -160,7 +194,7 @@ export async function calcularMetaDinamica(hoje: Date) {
   )
 
   return {
-    metaDiaria: diasUteisRestantes > 0 ? falta / diasUteisRestantes : falta,
+    metaDiaria: metaDiariaDeHoje(metaDezembro, realizado, realizadoAteOntem, diasUteisRestantes, hoje),
     realizado,
     falta,
     diasUteisRestantes,
