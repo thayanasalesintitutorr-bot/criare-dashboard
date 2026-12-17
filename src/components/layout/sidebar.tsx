@@ -9,8 +9,8 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { useSessionRole } from '@/store/use-session-role'
 
 const items = [
@@ -60,92 +60,46 @@ function useItensVisiveis() {
   return { pathname, itensVisiveis }
 }
 
-// A partir de tablet-h (1024px, tablet deitado) a navegação vira um "dock"
-// flutuante embaixo da tela: os ícones crescem conforme o mouse se aproxima
-// (efeito lupa), a pílula do item ativo desliza entre as páginas e o nome
-// aparece num balão ao passar o mouse. Abaixo disso (celular e tablet em
-// pé, sem hover confiável) continua a barra inferior fixa de sempre.
-function DockItem({
-  item,
-  ativo,
-  mouseX,
-}: {
-  item: (typeof items)[number]
-  ativo: boolean
-  mouseX: MotionValue<number>
-}) {
-  const ref = useRef<HTMLAnchorElement>(null)
-  const Icon = item.icon
-
-  const distancia = useTransform(mouseX, (x) => {
-    const caixa = ref.current?.getBoundingClientRect()
-    if (!caixa) return 1000
-    return x - (caixa.x + caixa.width / 2)
-  })
-  const tamanho = useSpring(useTransform(distancia, [-150, 0, 150], [48, 72, 48]), {
-    mass: 0.1,
-    stiffness: 220,
-    damping: 15,
-  })
-
-  return (
-    <Link ref={ref} href={item.href} aria-label={item.label} className="group relative flex flex-col items-center">
-      <span className="pointer-events-none absolute -top-11 whitespace-nowrap rounded-xl border border-[var(--glass-border)] bg-[var(--card)]/90 px-3 py-1.5 text-[13px] font-semibold text-[var(--foreground)] opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:-translate-y-1 group-hover:opacity-100">
-        {item.label}
-      </span>
-
-      <motion.div
-        style={{ width: tamanho, height: tamanho }}
-        className={`relative flex items-center justify-center rounded-2xl border transition-colors ${
-          ativo
-            ? 'border-[var(--glass-border)] text-white'
-            : 'border-[var(--glass-border)] bg-[var(--glass)] text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]'
-        }`}
-        whileTap={{ scale: 0.92 }}
-      >
-        {ativo && (
-          <motion.span
-            layoutId="dock-ativo"
-            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-            className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#3B82F6] via-[#7C6CF0] to-[#A855F7]"
-          />
-        )}
-        <Icon className="relative h-[46%] w-[46%]" strokeWidth={2.2} />
-      </motion.div>
-
-      <span
-        className={`mt-1.5 h-1 w-1 rounded-full transition-all duration-300 ${
-          ativo ? 'bg-[#A855F7]' : 'bg-transparent'
-        }`}
-      />
-    </Link>
-  )
-}
-
+// A partir de tablet-h (1024px, tablet deitado) a navegação é uma barra no
+// topo, com a pílula do item ativo deslizando entre as páginas. Abaixo disso
+// (celular e tablet em pé) continua a barra inferior fixa de sempre.
 export function Sidebar() {
   const { pathname, itensVisiveis } = useItensVisiveis()
-  const mouseX = useMotionValue(Infinity)
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 hidden justify-center tablet-h:flex">
-      <motion.nav
-        initial={{ y: 80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.2 }}
-        onMouseMove={(e) => mouseX.set(e.clientX)}
-        onMouseLeave={() => mouseX.set(Infinity)}
-        className="pointer-events-auto flex items-end gap-3 rounded-[28px] border border-[var(--glass-border)] bg-[var(--sidebar)]/80 px-4 pb-2.5 pt-3 shadow-[var(--pop-shadow)] backdrop-blur-xl backdrop-saturate-150"
-      >
-        <div className="mb-[18px] flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#60A5FA] to-[#C084FC] text-sm font-black text-[#05070D]">
-          C
-        </div>
-        <span aria-hidden className="mb-[18px] h-9 w-px shrink-0 bg-[var(--glass-border)]" />
+    <nav className="sticky top-0 z-40 hidden items-center gap-1 border-b border-[var(--border)] bg-[var(--sidebar)] px-8 py-2.5 tablet-h:flex">
+      <span className="mr-5 text-xl font-bold tracking-[-0.03em] text-[var(--accent)]">Criare</span>
 
-        {itensVisiveis.map((item) => (
-          <DockItem key={item.href} item={item} ativo={pathname === item.href} mouseX={mouseX} />
-        ))}
-      </motion.nav>
-    </div>
+      {itensVisiveis.map((item) => {
+        const ativo = pathname === item.href
+        const Icon = item.icon
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={ativo ? 'page' : undefined}
+            className={`relative flex items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
+              ativo
+                ? 'text-white'
+                : 'text-[var(--muted-foreground)] hover:bg-[var(--sidebar-active)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            {ativo && (
+              <motion.span
+                layoutId="menu-ativo"
+                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                className="absolute inset-0 rounded-full bg-[var(--accent)]"
+              />
+            )}
+            <span className="relative flex items-center gap-2">
+              <Icon size={17} strokeWidth={2.2} />
+              {item.label}
+            </span>
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
 

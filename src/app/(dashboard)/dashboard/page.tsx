@@ -14,9 +14,9 @@ import { useSetPageHeader } from '@/store/use-page-header'
 import { PrimeiraMensagemTile } from '@/components/marketing/primeira-mensagem-tile'
 import { OrigensPrimeiraMensagemCard } from '@/components/marketing/origens-primeira-mensagem-card'
 import { deepEqual } from '@/lib/deep-equal'
-import { AnimatedBackdrop } from '@/components/dashboard/animated-backdrop'
 import { DesempenhoDiarioCard } from '@/components/dashboard/desempenho-diario-card'
 import { Slide, SlideDeck } from '@/components/dashboard/slides'
+import { MetaDestaque } from '@/components/dashboard/meta-destaque'
 import { PerspectivaMeta } from '@/components/dashboard/perspectiva-meta'
 import { IntegridadeFechamento } from '@/components/dashboard/integridade-fechamento'
 import { useModoSlides } from '@/store/use-zoom'
@@ -836,24 +836,14 @@ const quantidadeLeadSelecionado = leadsSelecionados.reduce(
     (comercialConsulta?.quantidadeReabord || 0) > 0 ||
     (comercialConsulta?.valorTotalReabord || 0) > 0
 
-  const fatosFundo = [
-    { label: 'Leads recebidos', valor: String(marketing?.totalEntradas ?? 0) },
-    { label: 'Convertidos', valor: String(marketing?.convertidos ?? 0) },
-    { label: 'Faturamento', valor: formatMoneyShort(consolidado?.valorVendas ?? 0) },
-    { label: 'Vendas', valor: String(consolidado?.qtdVendas ?? 0) },
-    { label: 'Ticket médio', valor: formatMoneyShort(consolidado?.ticketMedio ?? 0) },
-    { label: 'Parados na 1ª msg', valor: String(primeiraMensagemTotal) },
-    { label: 'Origens ativas', valor: String(origens.length) },
-    { label: 'Conversão', valor: `${Math.round(marketing?.convertidosPercent ?? 0)}%` },
-  ]
-
   return (
     <div className="relative isolate">
-      {/* Fundo vivo, mesma pegada da entrada/login (decorativo). */}
-      <AnimatedBackdrop fatos={fatosFundo} />
-
      <SlideDeck>
      <div className="relative space-y-3">
+
+    <Slide>
+      <MetaDestaque realizado={consolidado?.valorVendas || 0} meta={metaVendas} />
+    </Slide>
 
     <div
   className={`grid gap-3 ${

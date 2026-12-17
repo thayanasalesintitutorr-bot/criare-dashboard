@@ -103,7 +103,7 @@ function OpcaoFiltro({
         <motion.span
           layoutId={layoutId}
           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#3B82F6] via-[#7C6CF0] to-[#A855F7] shadow-[0_6px_18px_rgba(99,102,241,0.45)]"
+          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#6D4AD0] via-[#7C5AD9] to-[#9B7BF0] shadow-[0_6px_18px_rgba(109,74,208,0.45)]"
         />
       )}
       <span className="relative z-10 flex items-center gap-2">
@@ -402,41 +402,20 @@ function parseLocalDate(dateString?: string) {
   return new Date(year, month - 1, day)
 }
   return (
-    <header className="z-30 border-b border-[var(--border)] bg-[var(--background)]">
+    <header className="z-30 bg-[var(--background)]">
       <div className="flex flex-col gap-3 px-4 pt-4 pb-1 sm:px-6 md:px-8">
         <div className="flex flex-col items-stretch justify-between gap-3 tablet:flex-row tablet:items-start tablet:gap-6">
 
           <div className="flex-1 space-y-4">
-            <motion.p
-              key={`eyebrow-${title}`}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-              className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--muted-foreground)]"
+            <motion.h1
+              key={title}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+              className="text-2xl font-bold tracking-[-0.03em] text-[var(--foreground)] mobile-h:text-3xl"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#A855F7]" />
-              Painel Criare
-            </motion.p>
-            <div className="relative -mt-1">
-              <motion.h1
-                key={title}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-                className="relative inline-block bg-gradient-to-r from-[#60A5FA] via-[#C084FC] to-[#F472B6] bg-clip-text pb-1 text-3xl font-black tracking-[-0.05em] text-transparent mobile-h:text-4xl laptop:text-5xl"
-                style={{ backgroundSize: '200% 100%', animation: 'text-shimmer 6s ease-in-out infinite' }}
-              >
-                {title}
-              </motion.h1>
-              <motion.span
-                key={`linha-${title}`}
-                aria-hidden
-                initial={{ width: 0 }}
-                animate={{ width: 64 }}
-                transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
-                className="mt-1 block h-[3px] rounded-full bg-gradient-to-r from-[#3B82F6] via-[#A855F7] to-[#EC4899]"
-              />
-            </div>
+              {title}
+            </motion.h1>
           </div>
 <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
             <button
@@ -860,7 +839,7 @@ function parseLocalDate(dateString?: string) {
           >
             <span
               className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${
-                comparar ? 'bg-gradient-to-r from-[#3B82F6] to-[#A855F7]' : 'bg-[var(--progress-bg)]'
+                comparar ? 'bg-gradient-to-r from-[#6D4AD0] to-[#9B7BF0]' : 'bg-[var(--progress-bg)]'
               }`}
             >
               <motion.span

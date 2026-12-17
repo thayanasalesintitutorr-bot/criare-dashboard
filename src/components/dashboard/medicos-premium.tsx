@@ -261,7 +261,7 @@ export function MedicosPremium({
             <UserRound size={apresentacao ? 28 : 19} className="text-[var(--accent)]" />
           </div>
           <div>
-            <h3 className={`${apresentacao ? 'text-[38px]' : 'text-[20px]'} bg-gradient-to-r from-[#60A5FA] via-[#C084FC] to-[#F472B6] bg-clip-text font-black tracking-[-0.02em] text-transparent`}>
+            <h3 className={`${apresentacao ? 'text-[38px]' : 'text-[20px]'} bg-gradient-to-r from-[#8B66E8] via-[#A98BF2] to-[#B79AF6] bg-clip-text font-black tracking-[-0.02em] text-transparent`}>
               Médicos
             </h3>
             {total > 1 && (
@@ -320,7 +320,7 @@ export function MedicosPremium({
                   <motion.span
                     layoutId="medico-ativo"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#3B82F6]/25 via-[#7C6CF0]/25 to-[#A855F7]/25 shadow-[0_8px_24px_rgba(99,102,241,0.25)]"
+                    className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#6D4AD0]/25 via-[#7C5AD9]/25 to-[#9B7BF0]/25 shadow-[0_8px_24px_rgba(109,74,208,0.25)]"
                   />
                 )}
                 <span className="relative">
@@ -441,7 +441,7 @@ export function MedicosPremium({
             {/* Números */}
             <div className="min-w-0 space-y-3">
               <div className="grid grid-cols-1 gap-3 @xl:grid-cols-[1.6fr_1fr] @3xl:grid-cols-1 @4xl:grid-cols-[1.6fr_1fr]">
-                <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-r from-[#3B82F6]/12 via-[#7C6CF0]/10 to-[#A855F7]/12 px-5 py-4">
+                <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-r from-[#6D4AD0]/12 via-[#7C5AD9]/10 to-[#9B7BF0]/12 px-5 py-4">
                   <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Faturamento consolidado</p>
                   <div className="mt-1 flex flex-wrap items-end gap-3">
                     <span className={`bg-gradient-to-r from-[#93C5FD] via-[#C4B5FD] to-[#F9A8D4] bg-clip-text font-black leading-none tracking-tight text-transparent ${apresentacao ? 'text-[68px]' : 'text-[44px] @4xl:text-[48px]'}`}>

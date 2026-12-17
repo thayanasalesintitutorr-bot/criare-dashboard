@@ -85,7 +85,7 @@ const ESTILO_RANK = [
   { fundo: 'linear-gradient(135deg,#FBBF24,#F59E0B)', brilho: 'none', texto: '#3B2300' },
   { fundo: 'linear-gradient(135deg,#E2E8F0,#94A3B8)', brilho: 'none', texto: '#0F172A' },
   { fundo: 'linear-gradient(135deg,#FDBA74,#EA580C)', brilho: 'none', texto: '#3A1500' },
-  { fundo: 'linear-gradient(135deg,#3B82F6,#7C6CF0 60%,#A855F7)', brilho: 'none', texto: '#FFFFFF' },
+  { fundo: 'linear-gradient(135deg,#6D4AD0,#7C5AD9 60%,#9B7BF0)', brilho: 'none', texto: '#FFFFFF' },
 ]
 
 // Nome da origem sempre em CAIXA ALTA (com espaço no lugar do underline pra
@@ -201,7 +201,7 @@ export function OrigensPrimeiraMensagemCard({
           </div>
           <div>
             <h3
-              className={`${isApresentacao ? 'text-[38px]' : 'text-[20px]'} bg-gradient-to-r from-[#60A5FA] via-[#C084FC] to-[#F472B6] bg-clip-text font-black tracking-[-0.02em] text-transparent`}
+              className={`${isApresentacao ? 'text-[38px]' : 'text-[20px]'} bg-gradient-to-r from-[#8B66E8] via-[#A98BF2] to-[#B79AF6] bg-clip-text font-black tracking-[-0.02em] text-transparent`}
             >
               Origens dos leads
             </h3>

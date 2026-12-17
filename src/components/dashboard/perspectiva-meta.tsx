@@ -65,7 +65,7 @@ export function PerspectivaMeta({
   if (meta <= 0) return null
 
   return (
-    <div className="rounded-[22px] border border-white/10 bg-gradient-to-br from-[#3B82F6]/10 via-[#7C6CF0]/8 to-[#A855F7]/10 px-4 py-3.5">
+    <div className="rounded-[22px] border border-white/10 bg-gradient-to-br from-[#6D4AD0]/10 via-[#7C5AD9]/8 to-[#9B7BF0]/10 px-4 py-3.5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <Target size={20} className="text-[var(--accent)]" />

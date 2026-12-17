@@ -22,46 +22,46 @@
 }
 
 :root {
-  /* Base */
-  --background: #08111D;
-  --foreground: #F8FAFC;
+  /* Base — tema escuro (lilás noturno) */
+  --background: #15101F;
+  --foreground: #F5F1FC;
 
   /* Cards */
-  --card: #0E1B2A;
-  --metric-card: #132337;
-  --card-foreground: #F8FAFC;
+  --card: #1E172D;
+  --metric-card: #271E3A;
+  --card-foreground: #F5F1FC;
   --card-shadow: 0 1px 2px rgba(0,0,0,.25);
 
   /* Borders */
-  --border: rgba(255,255,255,.06);
+  --border: rgba(214,196,255,.11);
 
   /* Componentes */
-  --icon-bg: #132337;
-  --progress-bg: #18344F;
+  --icon-bg: #2E2245;
+  --progress-bg: #33274D;
   --glass: rgba(255,255,255,.05);
-  --glass-border: rgba(255,255,255,.1);
-  --pop: #0E1B2A;
+  --glass-border: rgba(214,196,255,.14);
+  --pop: #1E172D;
   --pop-shadow: 0 24px 60px rgba(0,0,0,.55);
 
   /* Cor de destaque única */
-  --primary: #3B82F6;
+  --primary: #8B66E8;
   --primary-foreground: #FFFFFF;
-  --accent: #3B82F6;
+  --accent: #8B66E8;
 
   /* Texto secundário */
-  --muted: #12263C;
-  --muted-foreground: #94A3B8;
+  --muted: #2A2040;
+  --muted-foreground: #A99DC2;
 
   /* Estados semânticos */
   --success: #10B981;
   --danger: #F43F5E;
   --warning: #EAB308;
 
-  /* Sidebar */
-  --sidebar: #06111D;
-  --sidebar-card: #08192B;
-  --sidebar-foreground: #DBE4F0;
-  --sidebar-active: rgba(59,130,246,.14);
+  /* Menu */
+  --sidebar: #1A1328;
+  --sidebar-card: #1E172D;
+  --sidebar-foreground: #E4DCF3;
+  --sidebar-active: rgba(139,102,232,.16);
 
   /* Charts (categórico, uso pontual em gráficos com várias séries) */
   --chart-blue: #3B82F6;
@@ -74,46 +74,46 @@
 }
 
 .light {
-  /* Base */
-  --background: #F7F9FC;
-  --foreground: #020617;
+  /* Base — tema claro (lilás), o padrão do painel */
+  --background: #F6F3FC;
+  --foreground: #241B3A;
 
   /* Cards */
   --card: #FFFFFF;
   --metric-card: #FFFFFF;
-  --card-foreground: #020617;
-  --card-shadow: 0 8px 24px rgba(15,23,42,.05);
+  --card-foreground: #241B3A;
+  --card-shadow: 0 6px 20px rgba(76,48,148,.05);
 
   /* Borders */
-  --border: rgba(226,232,240,.8);
+  --border: #E9E2F7;
 
   /* Componentes */
-  --icon-bg: #EFF6FF;
-  --progress-bg: #EEF3FA;
-  --glass: rgba(15,23,42,.04);
-  --glass-border: rgba(15,23,42,.1);
+  --icon-bg: #EAE2FB;
+  --progress-bg: #EEE8FA;
+  --glass: rgba(109,74,208,.055);
+  --glass-border: rgba(109,74,208,.14);
   --pop: #FFFFFF;
-  --pop-shadow: 0 16px 40px rgba(15,23,42,.14);
+  --pop-shadow: 0 16px 40px rgba(76,48,148,.14);
 
   /* Cor de destaque única */
-  --primary: #2563EB;
+  --primary: #6D4AD0;
   --primary-foreground: #FFFFFF;
-  --accent: #2563EB;
+  --accent: #6D4AD0;
 
   /* Texto secundário */
-  --muted: #EEF2FF;
-  --muted-foreground: #64748B;
+  --muted: #EFE9FB;
+  --muted-foreground: #776C90;
 
   /* Estados semânticos */
   --success: #059669;
   --danger: #E11D48;
   --warning: #CA8A04;
 
-  /* Sidebar */
+  /* Menu */
   --sidebar: #FFFFFF;
   --sidebar-card: #FFFFFF;
-  --sidebar-foreground: #334155;
-  --sidebar-active: rgba(37,99,235,.14);
+  --sidebar-foreground: #4A3F63;
+  --sidebar-active: rgba(109,74,208,.12);
 
   /* Charts (categórico, uso pontual em gráficos com várias séries) */
   --chart-blue: #2563EB;
@@ -509,30 +509,27 @@ html.slides-snap [data-slide] {
   scroll-margin-top: 12px;
 }
 
-/* ===== Modo claro: limpo, sem neon, todos os cards brancos =====
-   Os cards/efeitos foram desenhados em cima do fundo escuro (vidro branco
-   translúcido, brilhos coloridos, borda em gradiente animada). No claro isso
-   some ou vira "neon" — aqui tudo vira branco liso com borda e sombra suaves. */
-.light .app-shell .fx-card::before,
-.light .app-shell .fx-card::after,
-.light .app-shell .fx-card-mini::before {
+/* ===== Visual lilás: superfícies lisas nos dois temas. Sem borda em
+   gradiente animada, sem reflexo passando e sem vidro fosco nos cards. ===== */
+.app-shell .fx-card::before,
+.app-shell .fx-card::after,
+.app-shell .fx-card-mini::before {
   display: none;
 }
 
-.light .app-shell .fx-card,
-.light .app-shell .fx-card-mini {
+.app-shell .fx-card,
+.app-shell .fx-card-mini {
   background-color: var(--card) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-/* Fundo animado (luzes, grade, dados fantasma) não combina com o claro */
-.light .app-shell .fx-backdrop {
-  display: none;
+.app-shell .fx-card-mini {
+  background-color: var(--metric-card) !important;
 }
 
-/* Letras em gradiente/brilho viram texto sólido */
-.light .app-shell .bg-clip-text {
+/* Títulos em gradiente viram texto sólido */
+.app-shell .bg-clip-text {
   background-image: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
@@ -540,6 +537,8 @@ html.slides-snap [data-slide] {
   color: var(--foreground) !important;
   animation: none !important;
 }
+
+/* ===== Só no claro: o que foi desenhado em cima do fundo escuro ===== */
 
 /* Vidro branco translúcido vira cinza bem claro (senão some no branco) */
 .light .app-shell [class*="bg-white/"] {
@@ -549,18 +548,18 @@ html.slides-snap [data-slide] {
   border-color: var(--glass-border) !important;
 }
 .light .app-shell [class*="from-white/"] {
-  --tw-gradient-from: rgba(15, 23, 42, 0.035) !important;
+  --tw-gradient-from: rgba(109, 74, 208, 0.04) !important;
 }
 .light .app-shell [class*="to-white/"] {
-  --tw-gradient-to: rgba(15, 23, 42, 0.01) !important;
+  --tw-gradient-to: rgba(109, 74, 208, 0.012) !important;
 }
 .light .app-shell [class*="bg-black/10"] {
-  background-color: rgba(15, 23, 42, 0.05) !important;
+  background-color: rgba(109, 74, 208, 0.06) !important;
 }
 
 /* Sem brilho colorido (neon) em sombras de ícones/botões/barras */
 .light .app-shell [class*="shadow-[0_"] {
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 4px 14px rgba(76, 48, 148, 0.1) !important;
 }
 .light .app-shell [style*="drop-shadow"] {
   filter: none !important;

@@ -135,7 +135,7 @@ export function SlideDeck({ children }: { children: ReactNode }) {
             onClick={() => irPara(indice + 1)}
             disabled={total > 0 && indice >= total - 1}
             title="Próximo card"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#3B82F6] to-[#A855F7] text-white transition-transform hover:scale-105 disabled:opacity-30"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#6D4AD0] to-[#9B7BF0] text-white transition-transform hover:scale-105 disabled:opacity-30"
           >
             <ChevronDown size={26} />
           </button>
