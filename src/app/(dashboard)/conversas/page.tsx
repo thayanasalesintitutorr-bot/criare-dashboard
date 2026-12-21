@@ -31,6 +31,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import { useSetPageHeader } from '@/store/use-page-header'
+import { VisaoJornadas } from '@/components/protocolos/visao-jornadas'
 
 // ---------- Tipos ----------
 
@@ -205,6 +206,8 @@ export default function ProtocolosPage() {
   const [pacienteSelecionado, setPacienteSelecionado] = useState<PacienteProtocolo | null>(null)
   const [showGerenciarProtocolos, setShowGerenciarProtocolos] = useState(false)
   const [showNovoPaciente, setShowNovoPaciente] = useState(false)
+  const [aba, setAba] = useState<'jornadas' | 'quadro'>('jornadas')
+  const bloquear = useCallback(() => setGate('locked'), [])
 
   const checarGate = useCallback(async () => {
     try {
@@ -472,7 +475,21 @@ export default function ProtocolosPage() {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-1 rounded-xl bg-[var(--metric-card)] p-1">
+          {([['jornadas', 'Visão geral'], ['quadro', 'Quadro e cadastro']] as const).map(([id, rotulo]) => (
+            <button
+              key={id}
+              onClick={() => setAba(id)}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-black transition ${
+                aba === id ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted-foreground)]'
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+
+        <div className={aba === 'quadro' ? 'flex gap-2' : 'hidden'}>
           <button
             onClick={() => setShowGerenciarProtocolos(true)}
             className="flex items-center gap-1.5 rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3.5 py-2 text-xs font-black text-[var(--foreground)] transition hover:bg-[var(--metric-card)]"
@@ -490,6 +507,10 @@ export default function ProtocolosPage() {
         </div>
       </div>
 
+      {aba === 'jornadas' && <VisaoJornadas onBloqueado={bloquear} />}
+
+      {aba === 'quadro' && (
+      <>
       <div className="grid gap-3 @md:grid-cols-2 @lg:grid-cols-4">
         <KpiMini icon={ClipboardCheck} label="Protocolos vendidos" value={kpis.vendidos} accent="blue" />
         <KpiMini icon={Hourglass} label="Pendentes confirmação" value={kpis.pendentesConfirmacao} accent="red" />
@@ -611,6 +632,8 @@ export default function ProtocolosPage() {
           </>
         )}
       </div>
+      </>
+      )}
 
       {pacienteSelecionado && (
         <PainelDetalhePaciente
