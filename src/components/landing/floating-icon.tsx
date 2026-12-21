@@ -44,7 +44,7 @@ export function FloatingIcon({
       <motion.div
         animate={{ x: offset.x, y: offset.y }}
         transition={{ type: 'spring', stiffness: 160, damping: 14, mass: 0.6 }}
-        className="flex items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-[#A78BFA] shadow-[0_20px_45px_rgba(139,92,246,0.3)] backdrop-blur-md"
+        className="flex items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--accent)] shadow-[0_12px_30px_rgba(76,48,148,0.10)] backdrop-blur-md"
         style={{ width: size, height: size }}
       >
         <Icon size={size * 0.46} strokeWidth={1.6} />

@@ -41,11 +41,8 @@ export function Wordmark({
   }, [delay])
 
   const gradientText =
-    'bg-gradient-to-r from-[#60A5FA] via-[#C084FC] to-[#F472B6] bg-clip-text text-transparent'
-  const shimmerStyle = {
-    backgroundSize: '200% 100%',
-    animation: 'text-shimmer 4s ease-in-out infinite',
-  }
+    'text-[var(--accent)]'
+  const shimmerStyle = {}
 
   return (
     <div className={`relative block ${className}`}>
@@ -82,8 +79,8 @@ export function Wordmark({
             // pelo transform inline que o framer-motion aplica.
             marginLeft: '-0.25em',
             marginTop: '-0.25em',
-            background: 'linear-gradient(135deg, #60A5FA, #C084FC)',
-            boxShadow: '0 0 40px rgba(139,92,246,0.65)',
+            background: 'var(--accent)',
+            boxShadow: '0 8px 24px rgba(109,74,208,0.3)',
           }}
         />
       )}

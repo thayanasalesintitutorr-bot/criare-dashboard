@@ -7,13 +7,13 @@ import { useRepel } from './use-repel'
 const REPEL_RADIUS = 190
 const REPEL_STRENGTH = 46
 
-export const CARD_LABEL = 'text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500'
+export const CARD_LABEL = 'text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--muted-foreground)]'
 
 export function Sparkle({ className, delay }: { className: string; delay: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={`pointer-events-none absolute hidden text-[#A5B4FC] lg:block ${className}`}
+      className={`pointer-events-none absolute hidden text-[var(--accent)] lg:block ${className}`}
       style={{ animation: 'twinkle 4.5s ease-in-out infinite', animationDelay: delay }}
       fill="currentColor"
     >
@@ -57,7 +57,7 @@ export function GhostCard({
       <motion.div
         animate={{ x: offset.x, y: offset.y }}
         transition={{ type: 'spring', stiffness: 160, damping: 14, mass: 0.6 }}
-        className={`${width} rounded-[20px] border border-white/10 bg-white/[0.06] p-4 text-left shadow-[0_20px_50px_rgba(59,130,246,0.12),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl backdrop-saturate-150 ${rotate}`}
+        className={`${width} rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-4 text-left shadow-[0_12px_30px_rgba(76,48,148,0.10)] backdrop-blur-xl backdrop-saturate-150 ${rotate}`}
       >
         {children}
       </motion.div>

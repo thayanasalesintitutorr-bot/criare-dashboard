@@ -125,35 +125,35 @@ export default function LoginPage() {
     }
   }
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#05070D] text-white">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--background)] text-[var(--foreground)]">
       {/* Animação sutil de fundo */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <motion.div
           animate={{ x: [0, 60, -20, 0], y: [0, -40, 25, 0], scale: [1, 1.1, 0.95, 1] }}
           transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -left-32 -top-32 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.4),transparent_70%)] blur-[30px]"
+          className="absolute -left-32 -top-32 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(139,102,232,0.16),transparent_70%)] blur-[30px]"
         />
         <motion.div
           animate={{ x: [0, -40, 40, 0], y: [0, 25, -30, 0], scale: [1, 0.95, 1.1, 1] }}
           transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -bottom-32 -right-32 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.35),transparent_70%)] blur-[30px]"
+          className="absolute -bottom-32 -right-32 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(139,102,232,0.14),transparent_70%)] blur-[30px]"
         />
         <motion.div
           animate={{ x: [0, 20, -15, 0], y: [0, -20, 15, 0] }}
           transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute left-1/2 top-1/3 h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(236,72,153,0.25),transparent_70%)] blur-[20px]"
+          className="absolute left-1/2 top-1/3 h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(139,102,232,0.1),transparent_70%)] blur-[20px]"
         />
         <motion.div
           animate={{ x: [0, -25, 15, 0], y: [0, 15, -25, 0], scale: [1, 1.08, 0.94, 1] }}
           transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-[-10%] left-[8%] h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.3),transparent_70%)] blur-[15px]"
+          className="absolute bottom-[-10%] left-[8%] h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,rgba(139,102,232,0.12),transparent_70%)] blur-[15px]"
         />
 
         {/* Grid sutil, com respiração lenta */}
         <motion.div
           className="absolute inset-0 opacity-[0.05]"
           style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)',
+            backgroundImage: 'linear-gradient(rgba(109,74,208,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(109,74,208,0.6) 1px, transparent 1px)',
             backgroundSize: '60px 60px',
           }}
           animate={{ backgroundPosition: ['0px 0px', '60px 60px'] }}
@@ -172,7 +172,7 @@ export default function LoginPage() {
             key={i}
             viewBox="0 0 24 24"
             fill="currentColor"
-            className="absolute hidden text-[#A5B4FC] sm:block"
+            className="absolute hidden text-[var(--accent)] sm:block"
             style={{ top: p.top, left: p.left, width: p.size, height: p.size }}
             animate={{ opacity: [0.15, 0.7, 0.15], scale: [0.85, 1.1, 0.85] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: p.delay }}
@@ -186,17 +186,17 @@ export default function LoginPage() {
       <GhostCard position="left-[4%] top-[8%]" rotate="rotate-[-6deg]" delay="0s" width="w-[260px]" breakpoint="lg">
         <div className="flex items-center justify-between">
           <p className={CARD_LABEL}>Receita</p>
-          <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+          <span className="rounded-full bg-[var(--success)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--success)]">
             +{receitaVar.toFixed(1)}%
           </span>
         </div>
-        <p className="mt-2 text-xl font-black tracking-[-0.02em] text-white">{formatMoney(receita)}</p>
-        <p className="text-[10px] font-medium text-slate-500">vs. mês anterior</p>
+        <p className="mt-2 text-xl font-black tracking-[-0.02em] text-[var(--foreground)]">{formatMoney(receita)}</p>
+        <p className="text-[10px] font-medium text-[var(--muted-foreground)]">vs. mês anterior</p>
         <svg viewBox="0 0 140 44" className="mt-2 h-11 w-full">
           <polyline
             points={toPoints(receitaSerie)}
             fill="none"
-            stroke="#60A5FA"
+            stroke="var(--accent)"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -206,15 +206,15 @@ export default function LoginPage() {
 
       <GhostCard position="right-[4%] top-[8%]" rotate="rotate-[5deg]" delay="0.8s" width="w-[260px]" breakpoint="lg">
         <p className={CARD_LABEL}>Metas</p>
-        <p className="mt-1 text-2xl font-black tracking-[-0.02em] text-white">{meta}%</p>
-        <p className="text-[10px] font-medium text-slate-500">da meta alcançada</p>
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+        <p className="mt-1 text-2xl font-black tracking-[-0.02em] text-[var(--foreground)]">{meta}%</p>
+        <p className="text-[10px] font-medium text-[var(--muted-foreground)]">da meta alcançada</p>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--progress-bg)]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#A855F7]"
+            className="h-full rounded-full bg-gradient-to-r from-[#6D4AD0] to-[#9B7BF0]"
             style={{ width: `${meta}%`, transition: 'width 1s ease' }}
           />
         </div>
-        <p className="mt-2 text-[10px] font-medium text-slate-500">
+        <p className="mt-2 text-[10px] font-medium text-[var(--muted-foreground)]">
           {formatMoney(metaValor)} / {formatMoney(1000000)}
         </p>
       </GhostCard>
@@ -223,13 +223,13 @@ export default function LoginPage() {
         <p className={CARD_LABEL}>Desempenho</p>
         <div className="relative mt-2 flex h-20 w-20 items-center justify-center self-center">
           <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="8" />
+            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--progress-bg)" strokeWidth="8" />
             <circle
               cx="40"
               cy="40"
               r="34"
               fill="none"
-              stroke="#60A5FA"
+              stroke="var(--accent)"
               strokeWidth="8"
               strokeLinecap="round"
               strokeDasharray={2 * Math.PI * 34}
@@ -237,9 +237,9 @@ export default function LoginPage() {
               style={{ transition: 'stroke-dashoffset 1s ease' }}
             />
           </svg>
-          <span className="absolute text-lg font-black text-white">{desempenho}%</span>
+          <span className="absolute text-lg font-black text-[var(--foreground)]">{desempenho}%</span>
         </div>
-        <p className="mt-2 text-center text-[10px] font-medium text-slate-500">da meta mensal</p>
+        <p className="mt-2 text-center text-[10px] font-medium text-[var(--muted-foreground)]">da meta mensal</p>
       </GhostCard>
 
       <GhostCard position="right-[3%] top-1/2 -translate-y-1/2" rotate="rotate-[4deg]" delay="2.4s" width="w-[260px]" breakpoint="lg">
@@ -248,15 +248,15 @@ export default function LoginPage() {
           <polyline
             points={toPoints(evolucaoSerie)}
             fill="none"
-            stroke="#C084FC"
+            stroke="#9B7BF0"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         </svg>
         <div className="mt-2 flex items-baseline justify-between">
-          <span className="text-lg font-black text-[#C084FC]">+{evolucao.toFixed(1)}%</span>
-          <span className="text-[10px] font-medium text-slate-500">vs. mês anterior</span>
+          <span className="text-lg font-black text-[#9B7BF0]">+{evolucao.toFixed(1)}%</span>
+          <span className="text-[10px] font-medium text-[var(--muted-foreground)]">vs. mês anterior</span>
         </div>
       </GhostCard>
 
@@ -264,27 +264,27 @@ export default function LoginPage() {
         <p className={`${CARD_LABEL} mb-3`}>Funil Comercial</p>
         <div className="flex items-center gap-4">
           <div className="flex shrink-0 flex-col items-center gap-1.5">
-            <div className="h-2.5 w-[64px] rounded-sm bg-[#60A5FA]/70" />
-            <div className="h-2.5 w-[48px] rounded-sm bg-[#60A5FA]/58" />
-            <div className="h-2.5 w-[32px] rounded-sm bg-[#60A5FA]/46" />
-            <div className="h-2.5 w-[18px] rounded-sm bg-[#60A5FA]/34" />
+            <div className="h-2.5 w-[64px] rounded-sm bg-[var(--accent)]/70" />
+            <div className="h-2.5 w-[48px] rounded-sm bg-[var(--accent)]/58" />
+            <div className="h-2.5 w-[32px] rounded-sm bg-[var(--accent)]/46" />
+            <div className="h-2.5 w-[18px] rounded-sm bg-[var(--accent)]/34" />
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-center justify-between gap-3 text-[11px]">
-              <span className="text-slate-400">Leads</span>
-              <span className="font-bold text-white">{funil.leads.toLocaleString('pt-BR')}</span>
+              <span className="text-[var(--muted-foreground)]">Leads</span>
+              <span className="font-bold text-[var(--foreground)]">{funil.leads.toLocaleString('pt-BR')}</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-[11px]">
-              <span className="text-slate-400">Qualificados</span>
-              <span className="font-bold text-white">{funil.qualificados.toLocaleString('pt-BR')}</span>
+              <span className="text-[var(--muted-foreground)]">Qualificados</span>
+              <span className="font-bold text-[var(--foreground)]">{funil.qualificados.toLocaleString('pt-BR')}</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-[11px]">
-              <span className="text-slate-400">Propostas</span>
-              <span className="font-bold text-white">{funil.propostas.toLocaleString('pt-BR')}</span>
+              <span className="text-[var(--muted-foreground)]">Propostas</span>
+              <span className="font-bold text-[var(--foreground)]">{funil.propostas.toLocaleString('pt-BR')}</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-[11px]">
-              <span className="text-slate-400">Fechados</span>
-              <span className="font-bold text-white">{funil.fechados.toLocaleString('pt-BR')}</span>
+              <span className="text-[var(--muted-foreground)]">Fechados</span>
+              <span className="font-bold text-[var(--foreground)]">{funil.fechados.toLocaleString('pt-BR')}</span>
             </div>
           </div>
         </div>
@@ -295,14 +295,14 @@ export default function LoginPage() {
         <div className="space-y-2">
           {produtos.map((p) => (
             <div key={p.nome} className="flex items-center gap-2 text-[11px]">
-              <span className="w-[64px] shrink-0 text-slate-400">{p.nome}</span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+              <span className="w-[64px] shrink-0 text-[var(--muted-foreground)]">{p.nome}</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--progress-bg)]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#A855F7]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#6D4AD0] to-[#9B7BF0]"
                   style={{ width: `${p.percent}%`, transition: 'width 1s ease' }}
                 />
               </div>
-              <span className="w-8 shrink-0 text-right font-bold text-white">{p.percent}%</span>
+              <span className="w-8 shrink-0 text-right font-bold text-[var(--foreground)]">{p.percent}%</span>
             </div>
           ))}
         </div>
@@ -310,31 +310,31 @@ export default function LoginPage() {
 
       <GhostCard position="left-[31%] top-[13%]" rotate="rotate-[-3deg]" delay="0.4s" width="w-[170px]" breakpoint="lg">
         <p className={CARD_LABEL}>Conversão</p>
-        <p className="mt-1 text-xl font-black tracking-[-0.02em] text-white">32%</p>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-[#3B82F6] to-[#A855F7]" />
+        <p className="mt-1 text-xl font-black tracking-[-0.02em] text-[var(--foreground)]">32%</p>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--progress-bg)]">
+          <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-[#6D4AD0] to-[#9B7BF0]" />
         </div>
       </GhostCard>
 
       <GhostCard position="right-[31%] top-[13%]" rotate="rotate-[3deg]" delay="1.3s" width="w-[170px]" breakpoint="lg">
         <p className={CARD_LABEL}>Ticket Médio</p>
-        <p className="mt-1 text-xl font-black tracking-[-0.02em] text-white">R$ 1.390</p>
-        <p className="text-[10px] font-medium text-slate-500">por atendimento</p>
+        <p className="mt-1 text-xl font-black tracking-[-0.02em] text-[var(--foreground)]">R$ 1.390</p>
+        <p className="text-[10px] font-medium text-[var(--muted-foreground)]">por atendimento</p>
       </GhostCard>
 
       <GhostCard position="left-[29%] bottom-[14%]" rotate="rotate-[4deg]" delay="2.1s" width="w-[170px]" breakpoint="lg">
         <p className={CARD_LABEL}>NPS</p>
         <div className="mt-1 flex items-baseline gap-1">
-          <p className="text-xl font-black tracking-[-0.02em] text-white">92</p>
-          <span className="text-[10px] font-bold text-emerald-400">Excelente</span>
+          <p className="text-xl font-black tracking-[-0.02em] text-[var(--foreground)]">92</p>
+          <span className="text-[10px] font-bold text-[var(--success)]">Excelente</span>
         </div>
       </GhostCard>
 
       <GhostCard position="right-[29%] bottom-[14%]" rotate="rotate-[-4deg]" delay="0.9s" width="w-[170px]" breakpoint="lg">
         <p className={CARD_LABEL}>Ocupação</p>
-        <p className="mt-1 text-xl font-black tracking-[-0.02em] text-white">78%</p>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#3B82F6] to-[#A855F7]" />
+        <p className="mt-1 text-xl font-black tracking-[-0.02em] text-[var(--foreground)]">78%</p>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--progress-bg)]">
+          <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#6D4AD0] to-[#9B7BF0]" />
         </div>
       </GhostCard>
 
@@ -363,7 +363,7 @@ export default function LoginPage() {
             <div className="relative mx-auto mb-5">
               <motion.span
                 aria-hidden
-                className="pointer-events-none absolute left-1/2 top-1/2 h-14 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(192,132,252,0.9),transparent_70%)] blur-xl"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-14 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(139,102,232,0.36),transparent_70%)] blur-xl"
                 initial={{ opacity: 0, scale: 0.4 }}
                 animate={{ opacity: [0, 1, 0], scale: [0.4, 1.3, 1.8] }}
                 transition={{ duration: 1, delay: 1.9, ease: 'easeOut' }}
@@ -372,8 +372,7 @@ export default function LoginPage() {
                 initial={{ opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 1.9, ease: 'easeOut' }}
-                className="relative text-[10px] font-semibold uppercase tracking-[0.26em] text-[#C4B5FD]"
-                style={{ textShadow: '0 0 20px rgba(167,139,250,0.75), 0 0 40px rgba(167,139,250,0.35)' }}
+                className="relative text-[10px] font-semibold uppercase tracking-[0.26em] text-[var(--accent)]"
               >
                 Painel Inteligente
               </motion.p>
@@ -382,7 +381,7 @@ export default function LoginPage() {
             {/* Halo atrás da wordmark */}
             <div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-[52%] h-[180px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.45),transparent_70%)] blur-[45px]"
+              className="pointer-events-none absolute left-1/2 top-[52%] h-[180px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(139,102,232,0.18),transparent_70%)] blur-[45px]"
               style={{ animation: 'halo-pulse 5s ease-in-out infinite' }}
             />
 
@@ -392,22 +391,15 @@ export default function LoginPage() {
               className="text-7xl font-black leading-none tracking-[-0.04em] sm:text-8xl"
             />
 
-            <p className="relative mt-4 text-sm text-slate-400">Gestão de clínica de forma inteligente</p>
+            <p className="relative mt-4 text-sm text-[var(--muted-foreground)]">Gestão de clínica de forma inteligente</p>
           </div>
 
           <div className="flex justify-center">
             <GlowHover magnetic strength={10} className="rounded-2xl">
               <button
                 onClick={() => setEtapa('form')}
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/5 px-10 py-4 text-base font-semibold text-white backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300"
-                style={{ animation: 'glow-pulse 2.8s ease-in-out infinite' }}
+                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-[var(--primary)] shadow-[0_10px_26px_rgba(109,74,208,0.28)] hover:brightness-110 px-10 py-4 text-base font-semibold text-white transition-transform duration-300"
               >
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#3B82F6]/25 via-[#7C6CF0]/25 to-[#A855F7]/25" />
-                <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
-                <span
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                  style={{ animation: 'shine-sweep 3.2s ease-in-out infinite' }}
-                />
                 <span className="relative">Acesse seu painel</span>
                 <ArrowRight size={18} className="relative transition-transform duration-300 group-hover:translate-x-1.5" />
               </button>
@@ -425,34 +417,28 @@ export default function LoginPage() {
       >
         <button
           onClick={() => setEtapa('escolha')}
-          className="mb-6 flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-300"
+          className="mb-6 flex items-center gap-2 text-sm text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
         >
           <ArrowLeft size={16} />
           Voltar
         </button>
 
         <div
-          className="relative rounded-[32px] p-[1.5px] shadow-[0_30px_90px_rgba(99,102,241,0.25)]"
-          style={{
-            background:
-              'linear-gradient(120deg, rgba(59,130,246,0.6), rgba(168,85,247,0.6), rgba(236,72,153,0.4), rgba(59,130,246,0.6))',
-            backgroundSize: '300% 300%',
-            animation: 'gradient-border-move 8s linear infinite',
-          }}
+          className="relative rounded-[32px] border border-[var(--border)] bg-[var(--card)] shadow-[var(--pop-shadow)]"
         >
-          <div className="rounded-[31px] border border-white/10 bg-[#0B1220]/90 p-8 backdrop-blur-2xl backdrop-saturate-150">
+          <div className="rounded-[31px] p-8">
             <div className="mb-6 text-center">
-              <h2 className="bg-gradient-to-r from-[#60A5FA] via-[#C084FC] to-[#F472B6] bg-clip-text text-4xl font-black tracking-[-0.04em] text-transparent">
+              <h2 className="text-4xl font-black tracking-[-0.04em] text-[var(--accent)]">
                 Criare
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-sm text-[var(--muted-foreground)]">
                 Painel Administrativo
               </p>
             </div>
 
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <label className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
                   E-mail
                 </label>
                 <input
@@ -461,12 +447,12 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                   placeholder="seu@email.com"
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-[#A78BFA]/40 focus:bg-white/[0.08] focus:ring-2 focus:ring-[#A78BFA]/20"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3.5 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-foreground)] focus:border-[var(--accent)]/40 focus:bg-[var(--card)] focus:ring-2 focus:ring-[var(--accent)]/20"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <label className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
                   Senha
                 </label>
                 <div className="relative">
@@ -476,12 +462,12 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3.5 pr-12 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-[#A78BFA]/40 focus:bg-white/[0.08] focus:ring-2 focus:ring-[#A78BFA]/20"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3.5 pr-12 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-foreground)] focus:border-[var(--accent)]/40 focus:bg-[var(--card)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-slate-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -502,15 +488,8 @@ export default function LoginPage() {
                 <button
                   onClick={handleLogin}
                   disabled={loading || !email || !password}
-                  className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/5 py-4 text-sm font-semibold text-white backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 disabled:pointer-events-none disabled:opacity-50"
-                  style={{ animation: 'glow-pulse 2.8s ease-in-out infinite' }}
+                  className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[var(--primary)] shadow-[0_10px_26px_rgba(109,74,208,0.28)] hover:brightness-110 py-4 text-sm font-semibold text-white transition-transform duration-300 disabled:pointer-events-none disabled:opacity-50"
                 >
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#3B82F6]/25 via-[#7C6CF0]/25 to-[#A855F7]/25" />
-                  <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
-                  <span
-                    className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                    style={{ animation: 'shine-sweep 3.2s ease-in-out infinite' }}
-                  />
                   <span className="relative">{loading ? 'Entrando...' : 'Entrar'}</span>
                   {!loading && (
                     <ArrowRight size={16} className="relative transition-transform duration-300 group-hover:translate-x-1.5" />
