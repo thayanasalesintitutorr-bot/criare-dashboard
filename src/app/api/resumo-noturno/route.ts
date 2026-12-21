@@ -73,7 +73,9 @@ function montarMensagemMetaNaoBatida(
     `📊 *Fechamos o dia, {{NOME}}.* (${dataFormatada})\n` +
     `Faturamos *${brl(valorHoje)}* hoje — ficou *${brl(faltouHoje)}* abaixo da meta do dia (${brl(metaHoje)}).\n\n` +
     `No mês de ${nomeMes}, somamos *${brl(totalMes)}* (${percentualMeta}% da meta de ${brl(metaMes)})\n` +
-    `Falta *${brl(faltaAmanha)}* pra meta do mês, dividido nos *${diasUteisRestantesAmanha} dias úteis* que restam a partir de amanhã → meta ajusta pra *${brl(metaAmanha)}/dia útil*. Vamos com tudo! 💪🚀`
+    (diasUteisRestantesAmanha > 0
+      ? `Falta *${brl(faltaAmanha)}* pra meta do mês, dividido nos *${diasUteisRestantesAmanha} dias úteis* que restam a partir de amanhã → meta ajusta pra *${brl(metaAmanha)}/dia útil*. Vamos com tudo! 💪🚀`
+      : `Hoje foi o último dia útil de ${nomeMes}. 💪`)
   )
 }
 
@@ -115,7 +117,7 @@ export async function GET(req: Request) {
           nomeMes,
           dataFormatada,
           metaInfoAmanha.falta,
-          metaInfoAmanha.diasUteisRestantes,
+          inicioAmanha.getMonth() === hoje.getMonth() ? metaInfoAmanha.diasUteisRestantes : 0,
           metaInfoAmanha.metaDiaria
         )
 

@@ -54,9 +54,7 @@ export async function calcularFaturamento(inicio: string, fim: string) {
   return valorConsulta + valorReabord + valorVendas
 }
 
-// Meta mensal "cheia" de cada mês — usada só como referência informativa
-// (ex: "faturado em novembro" no resumo matinal). A meta que vale de verdade
-// pra bater o dia é a combinada (ver calcularMetaDinamica).
+// Meta mensal "cheia" de cada mês (dezembro/2026 é a exceção, ver metaDoMes).
 export function getMetaMensal(ano: number, mes: number) {
   if (ano === 2026 && mes === 10) return 1000000 // novembro
   if (ano === 2026 && mes === 11) return 500000 // dezembro
@@ -67,33 +65,21 @@ export function getMetaMensal(ano: number, mes: number) {
 }
 
 // Campanha "Novembro + Dezembro" (reunião de 06/11 e ajuste de 12/11/2026):
-// novembro tem meta própria de R$1.000.000, cobrada normalmente ao longo do
-// mês. Dezembro começa com R$500.000 — e só quando novembro FECHA (vira
-// dezembro) essa meta é ajustada pelo resultado real de novembro: o que
-// faltou (ou passou) da meta de R$1.000.000 soma (ou desconta) na meta de
-// dezembro. Ou seja, dezembro = R$500.000 + (R$1.000.000 − faturado em
-// novembro), nunca abaixo de zero. O valor por dia útil é recalculado todo
-// dia dentro do mês corrente (sem misturar com o outro mês).
-const INICIO_CAMPANHA = new Date(2026, 10, 1) // 01/11/2026
-const FIM_NOVEMBRO = new Date(2026, 10, 30) // 30/11/2026
+// novembro tem meta própria de R$1.000.000. Dezembro começa com R$500.000 e,
+// quando novembro fecha, o que faltou (ou passou) da meta de R$1.000.000 soma
+// (ou desconta) nela, nunca abaixo de zero. Até 18/12 (último dia trabalhado da
+// campanha) a meta do dia é dividida pelos dias úteis até lá; depois disso a
+// meta de dezembro continua valendo, dividida pelos dias úteis até o fim do mês.
+const INICIO_NOVEMBRO = new Date(2026, 10, 1) // 01/11/2026
 const INICIO_DEZEMBRO = new Date(2026, 11, 1) // 01/12/2026
-const FIM_CAMPANHA = new Date(2026, 11, 18) // 18/12/2026 (último dia trabalhado)
+const FIM_CAMPANHA = new Date(2026, 11, 18) // 18/12/2026
 const META_NOVEMBRO = 1000000
 const META_DEZEMBRO_BASE = 500000
 
-function dentroDaCampanha(hoje: Date) {
-  return hoje >= INICIO_CAMPANHA && hoje <= FIM_CAMPANHA
-}
-
-function diasUteisNoIntervalo(refMes: Date, hoje: Date, inicio: Date, fim: Date) {
+function diasUteisNoIntervalo(hoje: Date, fim: Date) {
   const hojeChave = chaveData(hoje)
-  const inicioChave = chaveData(inicio)
   const fimChave = chaveData(fim)
-
-  const dias = diasDoMes(refMes).filter((d) => {
-    const chave = chaveData(d.data)
-    return chave >= inicioChave && chave <= fimChave
-  })
+  const dias = diasDoMes(hoje).filter((d) => chaveData(d.data) <= fimChave)
 
   return {
     restantes: dias.filter((d) => d.util && chaveData(d.data) >= hojeChave).length,
@@ -136,71 +122,36 @@ function metaDiariaDeHoje(
   return diasUteisRestantes > 0 ? base / diasUteisRestantes : base
 }
 
+async function metaDoMes(hoje: Date) {
+  const ehDezembro2026 = hoje.getFullYear() === 2026 && hoje.getMonth() === 11
+  if (!ehDezembro2026) return getMetaMensal(hoje.getFullYear(), hoje.getMonth())
+
+  // Novembro já fechou: o resultado final dele ajusta a meta de dezembro.
+  const realizadoNovembro = await calcularFaturamento(INICIO_NOVEMBRO.toISOString(), INICIO_DEZEMBRO.toISOString())
+  return Math.max(META_DEZEMBRO_BASE + (META_NOVEMBRO - realizadoNovembro), 0)
+}
+
 export async function calcularMetaDinamica(hoje: Date) {
-  if (!dentroDaCampanha(hoje)) {
-    // Fora da janela nov/dez-2026 (passado ou futuro) — cai na meta simples
-    // do mês, sem o ajuste de rollover.
-    const metaMensal = getMetaMensal(hoje.getFullYear(), hoje.getMonth())
-    const fimMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)
-    const diasUteisMes = diasDoMes(hoje).filter((d) => d.util).length
-    return {
-      metaDiaria: diasUteisMes > 0 ? metaMensal / diasUteisMes : 0,
-      realizado: 0,
-      falta: metaMensal,
-      diasUteisRestantes: diasUteisMes,
-      diasUteisPassados: 0,
-      totalMeta: metaMensal,
-      fimPeriodo: fimMes,
-      inicioPeriodo: new Date(hoje.getFullYear(), hoje.getMonth(), 1),
-    }
-  }
+  const inicioPeriodo = new Date(hoje.getFullYear(), hoje.getMonth(), 1)
+  const fimMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)
+  // Compara só a data: com a hora junto, o próprio 18/12 ficava de fora.
+  const antesDoFimDaCampanha = hoje >= INICIO_DEZEMBRO && chaveData(hoje) <= chaveData(FIM_CAMPANHA)
+  const fimPeriodo = antesDoFimDaCampanha ? FIM_CAMPANHA : fimMes
 
-  const emNovembro = hoje <= FIM_NOVEMBRO
-
-  if (emNovembro) {
-    const { realizado, realizadoAteOntem } = await faturamentoDoPeriodo(INICIO_CAMPANHA, hoje)
-    const falta = Math.max(META_NOVEMBRO - realizado, 0)
-    const { restantes: diasUteisRestantes, passados: diasUteisPassados } = diasUteisNoIntervalo(
-      INICIO_CAMPANHA,
-      hoje,
-      INICIO_CAMPANHA,
-      FIM_NOVEMBRO
-    )
-
-    return {
-      metaDiaria: metaDiariaDeHoje(META_NOVEMBRO, realizado, realizadoAteOntem, diasUteisRestantes, hoje),
-      realizado,
-      falta,
-      diasUteisRestantes,
-      diasUteisPassados,
-      totalMeta: META_NOVEMBRO,
-      fimPeriodo: FIM_NOVEMBRO,
-      inicioPeriodo: INICIO_CAMPANHA,
-    }
-  }
-
-  // Dezembro: novembro já fechou — pega o resultado final dele pra ajustar
-  // a meta de dezembro (sobra ou falta de novembro passa pra frente).
-  const realizadoNovembro = await calcularFaturamento(INICIO_CAMPANHA.toISOString(), INICIO_DEZEMBRO.toISOString())
-  const metaDezembro = Math.max(META_DEZEMBRO_BASE + (META_NOVEMBRO - realizadoNovembro), 0)
-
-  const { realizado, realizadoAteOntem } = await faturamentoDoPeriodo(INICIO_DEZEMBRO, hoje)
-  const falta = Math.max(metaDezembro - realizado, 0)
-  const { restantes: diasUteisRestantes, passados: diasUteisPassados } = diasUteisNoIntervalo(
-    INICIO_DEZEMBRO,
-    hoje,
-    INICIO_DEZEMBRO,
-    FIM_CAMPANHA
-  )
+  const [totalMeta, { realizado, realizadoAteOntem }] = await Promise.all([
+    metaDoMes(hoje),
+    faturamentoDoPeriodo(inicioPeriodo, hoje),
+  ])
+  const { restantes: diasUteisRestantes, passados: diasUteisPassados } = diasUteisNoIntervalo(hoje, fimPeriodo)
 
   return {
-    metaDiaria: metaDiariaDeHoje(metaDezembro, realizado, realizadoAteOntem, diasUteisRestantes, hoje),
+    metaDiaria: metaDiariaDeHoje(totalMeta, realizado, realizadoAteOntem, diasUteisRestantes, hoje),
     realizado,
-    falta,
+    falta: Math.max(totalMeta - realizado, 0),
     diasUteisRestantes,
     diasUteisPassados,
-    totalMeta: metaDezembro,
-    fimPeriodo: FIM_CAMPANHA,
-    inicioPeriodo: INICIO_DEZEMBRO,
+    totalMeta,
+    fimPeriodo,
+    inicioPeriodo,
   }
 }

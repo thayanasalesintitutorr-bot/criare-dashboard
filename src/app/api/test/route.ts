@@ -311,8 +311,8 @@ let metaDezembroAjustada = 500000
 // Meta dinâmica de "hoje" (igual à do card Perspectiva de venda e dos avisos
 // do Slack): o que faltava pra meta do mês ao abrir o dia (vendas de hoje não
 // entram) dividido pelos dias úteis que restam nele, contando hoje — recalculada a cada
-// requisição (ver GET, logo após o Promise.all). Fora da janela nov/dez-2026
-// fica null e o filtro "Hoje"/"Ontem" cai na meta estática de sempre (mês ÷
+// requisição (ver GET, logo após o Promise.all). Antes de nov/2026 fica
+// null e o filtro "Hoje"/"Ontem" cai na meta estática de sempre (mês ÷
 // dias úteis do mês).
 let metaDiariaHojeDinamica: number | null = null
 
@@ -796,7 +796,7 @@ async function fetchAllAmplimed() {
     ])
 
     metaDezembroAjustada = Math.max(500000 + (1000000 - realizadoNovembro), 0)
-    metaDiariaHojeDinamica = agora >= inicioNovembro && agora <= new Date(2026, 11, 18) ? campanhaMeta.metaDiaria : null
+    metaDiariaHojeDinamica = agora >= inicioNovembro ? campanhaMeta.metaDiaria : null
 
     const consultaLeads = filterBySegmento(
       consultaBase.filter((l) => normalize(l.pipeline_id) === 'CONSULTA'),
