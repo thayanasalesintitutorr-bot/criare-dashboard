@@ -468,13 +468,6 @@ export default function ProtocolosPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[20px] font-black text-[var(--foreground)]">Acompanhamento de protocolos</h1>
-          <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-            Pacientes em tratamento com Dr. Rodolpho, Dr. Breno e Dra. Cláudia
-          </p>
-        </div>
-
         <div className="flex gap-1 rounded-xl bg-[var(--metric-card)] p-1">
           {([['jornadas', 'Visão geral'], ['quadro', 'Quadro e cadastro']] as const).map(([id, rotulo]) => (
             <button

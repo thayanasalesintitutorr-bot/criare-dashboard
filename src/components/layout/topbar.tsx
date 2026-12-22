@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { LevarAoMenu, useAlvoDoMenu } from './menu-acoes'
 import {
   Activity,
   BarChart3,
@@ -137,6 +138,7 @@ export function Topbar({ title, statusIndicator }: { title: string; statusIndica
   const { logout } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
+  const alvoMenu = useAlvoDoMenu()
   const isProtocolosPage = pathname === '/conversas'
   const { role: sessao, fetchRole } = useSessionRole()
   const { indice: zoomIndice, aumentar: zoomAumentar, diminuir: zoomDiminuir, resetar: zoomResetar } = useZoom()
@@ -404,26 +406,20 @@ function parseLocalDate(dateString?: string) {
   return (
     <header className="z-30 bg-[var(--background)]">
       <div className="flex flex-col gap-3 px-4 pt-4 pb-1 sm:px-6 md:px-8">
-        <div className="flex flex-col items-stretch justify-between gap-3 tablet:flex-row tablet:items-start tablet:gap-6">
+        <div className={alvoMenu ? 'hidden' : 'flex flex-col items-stretch justify-between gap-3 tablet:flex-row tablet:items-start tablet:gap-6'}>
 
-          <div className="flex-1 space-y-4">
-            <motion.h1
-              key={title}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: 'easeOut' }}
-              className="text-2xl font-bold tracking-[-0.03em] text-[var(--foreground)] mobile-h:text-3xl"
-            >
-              {title}
-            </motion.h1>
+          <div className="hidden flex-1 tablet:block">
+            <h1 className="sr-only">{title}</h1>
           </div>
-<div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
+<LevarAoMenu alvo={alvoMenu}>
+          {alvoMenu && <div className="indicador-menu">{statusIndicator}</div>}
+<div className="acoes-topo flex shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
             <button
               onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
               className="inline-flex items-center gap-3 rounded-[18px] bg-[var(--card)] px-4 py-3 transition-colors duration-200 hover:bg-[var(--metric-card)]"
             >
               {mounted && (resolvedTheme === 'dark' ? <Sun size={20} /> : <Moon size={20} />)}
-              <span className="hidden font-medium mobile-h:inline">
+              <span className="rotulo-tema hidden font-medium mobile-h:inline">
                 {mounted && (resolvedTheme === 'dark' ? 'Claro' : 'Escuro')}
               </span>
             </button>
@@ -515,7 +511,7 @@ function parseLocalDate(dateString?: string) {
               </button>
 
               {showNotifications && notifications.length > 0 && (
-  <div className="absolute right-0 top-full mt-3 w-[calc(100vw-2rem)] max-w-[360px] rounded-[18px] border border-[var(--border)] bg-[var(--card)] p-4 shadow-2xl">
+  <div className="absolute right-0 top-full z-50 mt-3 w-[calc(100vw-2rem)] max-w-[360px] rounded-[18px] border border-[var(--border)] bg-[var(--card)] p-4 shadow-2xl">
     <div className="mb-4 flex items-center justify-between">
       <div className="text-lg font-bold">Notificações</div>
 
@@ -558,7 +554,7 @@ function parseLocalDate(dateString?: string) {
 </button>
 
               {showProfile && (
-                <div className="absolute right-0 top-full mt-3 w-[calc(100vw-2rem)] max-w-[360px] rounded-[18px] border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl">
+                <div className="absolute right-0 top-full z-50 mt-3 w-[calc(100vw-2rem)] max-w-[360px] rounded-[18px] border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl">
                   <div className="mb-5 flex items-center justify-between">
                     <div className="text-2xl font-bold">Minha conta</div>
                     <button onClick={() => setShowProfile(false)}>
@@ -607,12 +603,15 @@ function parseLocalDate(dateString?: string) {
               )}
              </div>
              </div>
+          </LevarAoMenu>
               </div>
            
 
-<div className="flex justify-end px-1">
-  {statusIndicator}
-</div>
+{!alvoMenu && (
+  <div className="flex justify-end px-1">
+    {statusIndicator}
+  </div>
+)}
 
 {!isProtocolosPage && filtroVisivel && (
 <div

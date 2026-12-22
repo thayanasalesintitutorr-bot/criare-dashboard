@@ -8,6 +8,7 @@ import {
   ClipboardList,
 } from 'lucide-react'
 import Link from 'next/link'
+import { ID_ACOES_DO_MENU } from './menu-acoes'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
@@ -67,7 +68,7 @@ export function Sidebar() {
   const { pathname, itensVisiveis } = useItensVisiveis()
 
   return (
-    <nav className="sticky top-0 z-40 hidden items-center gap-1 border-b border-[var(--border)] bg-[var(--sidebar)] px-8 py-2.5 tablet-h:flex">
+    <nav className="sticky top-0 z-40 hidden items-center gap-1 border-b border-[var(--border)] bg-[var(--sidebar)] px-5 py-2.5 tablet-h:flex laptop:px-8">
       <span className="mr-5 text-xl font-bold tracking-[-0.03em] text-[var(--accent)]">Criare</span>
 
       {itensVisiveis.map((item) => {
@@ -79,7 +80,7 @@ export function Sidebar() {
             key={item.href}
             href={item.href}
             aria-current={ativo ? 'page' : undefined}
-            className={`relative flex items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
+            className={`relative flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-200 ${
               ativo
                 ? 'text-white'
                 : 'text-[var(--muted-foreground)] hover:bg-[var(--sidebar-active)] hover:text-[var(--foreground)]'
@@ -93,12 +94,15 @@ export function Sidebar() {
               />
             )}
             <span className="relative flex items-center gap-2">
-              <Icon size={17} strokeWidth={2.2} />
+              <Icon size={17} strokeWidth={2.2} className="hidden min-[1280px]:block" />
               {item.label}
             </span>
           </Link>
         )
       })}
+
+      {/* Os botões do cabeçalho são levados para cá (ver menu-acoes.tsx) */}
+      <div id={ID_ACOES_DO_MENU} className="ml-auto flex items-center gap-3" />
     </nav>
   )
 }

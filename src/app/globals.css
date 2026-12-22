@@ -567,3 +567,39 @@ html.slides-snap [data-slide] {
 .light .app-shell [style*="box-shadow"]:not([style*="inset"]) {
   box-shadow: none !important;
 }
+
+/* Botões do cabeçalho quando estão na barra do menu: versão compacta */
+#menu-acoes .acoes-topo {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+#menu-acoes .acoes-topo > button,
+#menu-acoes .acoes-topo > div > button {
+  height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0 0.6rem;
+  justify-content: center;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: var(--background);
+}
+#menu-acoes .acoes-topo > div > button {
+  display: flex;
+}
+#menu-acoes .acoes-topo > div > button.ring-2 {
+  width: 2.25rem;
+  padding: 0;
+}
+#menu-acoes .indicador-menu {
+  white-space: nowrap;
+}
+@media (max-width: 1439px) {
+  #menu-acoes .rotulo-tema {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  #menu-acoes .indicador-menu .min-w-0 {
+    display: none;
+  }
+}
