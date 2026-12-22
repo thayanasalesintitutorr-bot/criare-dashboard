@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, FileQuestion, Loader2, Search, ThumbsUp, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AlertTriangle, CalendarClock, CalendarDays, CheckCircle2, ExternalLink, FileQuestion, Loader2, Search, Stethoscope, ThumbsUp, X } from 'lucide-react'
 import { hojeBrasilia, lerJornada, resumirJornada, type ResumoJornada, type SecaoJornada, type Situacao, type StatusItem } from '@/lib/jornada'
 import { GraficosJornadas } from './graficos-jornadas'
 
@@ -182,7 +182,13 @@ function Detalhe({ ficha, onClose }: { ficha: Ficha; onClose: () => void }) {
   )
 }
 
-export function VisaoJornadas({ onBloqueado }: { onBloqueado: () => void }) {
+export function VisaoJornadas({
+  onBloqueado,
+  barra,
+}: {
+  onBloqueado: () => void
+  barra: (direita?: ReactNode) => ReactNode
+}) {
   const [pacientes, setPacientes] = useState<PacienteJornada[] | null>(null)
   const [agendaAte, setAgendaAte] = useState<string | null>(null)
   const [erro, setErro] = useState('')
@@ -237,37 +243,51 @@ export function VisaoJornadas({ onBloqueado }: { onBloqueado: () => void }) {
   const selecionada = fichas.find((f) => f.chave === aberto)
 
   if (erro) {
-    return <p className="rounded-xl px-3 py-2 text-xs font-bold" style={fundo('var(--danger)')}>{erro}</p>
+    return (
+      <div className="space-y-4">
+        {barra()}
+        <p className="rounded-xl px-3 py-2 text-xs font-bold" style={fundo('var(--danger)')}>{erro}</p>
+      </div>
+    )
   }
 
   if (!pacientes) {
     return (
-      <div className="flex justify-center py-16 text-[var(--muted-foreground)]">
-        <Loader2 className="animate-spin" size={22} />
+      <div className="space-y-4">
+        {barra()}
+        <div className="flex justify-center py-16 text-[var(--muted-foreground)]">
+          <Loader2 className="animate-spin" size={22} />
+        </div>
       </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <select
-          value={medico}
-          onChange={(e) => setMedico(e.target.value)}
-          aria-label="Filtrar por médico"
-          className="rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-bold text-[var(--foreground)]"
-        >
-          <option value="">Todos os médicos</option>
-          {medicos.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
-        {agendaAte && (
-          <span className="text-[11px] font-bold text-[var(--muted-foreground)]">
-            Agenda da Amplimed até {dataBr(agendaAte)}
-          </span>
-        )}
-      </div>
+      {barra(
+        <>
+          {agendaAte && (
+            <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--muted-foreground)]">
+              <CalendarDays size={13} />
+              Agenda da Amplimed até {dataBr(agendaAte)}
+            </span>
+          )}
+          <label className="flex items-center gap-2 rounded-xl border border-[color:var(--border)] bg-[var(--card)] pl-3 focus-within:border-[var(--accent)]">
+            <Stethoscope size={14} className="text-[var(--accent)]" />
+            <select
+              value={medico}
+              onChange={(e) => setMedico(e.target.value)}
+              aria-label="Filtrar por médico"
+              className="cursor-pointer rounded-xl bg-transparent py-2 pr-2 text-xs font-black text-[var(--foreground)] outline-none"
+            >
+              <option value="">Todos os médicos</option>
+              {medicos.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
 
       <GraficosJornadas
         fichas={doMedico}

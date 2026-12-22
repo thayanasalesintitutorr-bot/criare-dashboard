@@ -404,7 +404,8 @@ function parseLocalDate(dateString?: string) {
 }
   return (
     <header className="z-30 bg-[var(--background)]">
-      <div className="flex flex-col gap-3 px-4 pt-4 pb-1 sm:px-6 md:px-8">
+      {/* Em Protocolos no computador não sobra nada aqui: sem respiro, para não abrir um vão */}
+      <div className={alvoMenu && isProtocolosPage ? 'hidden' : 'flex flex-col gap-3 px-4 pt-4 pb-1 sm:px-6 md:px-8'}>
         <div className={alvoMenu ? 'hidden' : 'flex flex-col items-stretch justify-between gap-3 tablet:flex-row tablet:items-start tablet:gap-6'}>
 
           <div className="hidden flex-1 tablet:block">
