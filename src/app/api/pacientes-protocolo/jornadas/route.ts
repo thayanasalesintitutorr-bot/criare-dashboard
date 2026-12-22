@@ -110,17 +110,26 @@ export async function GET(req: NextRequest) {
       ),
     ])
 
-    const codigos = [...new Set(cirurgias.map((c) => c['Cód paciente']))]
-    const agenda = codigos.length
-      ? await paginar<LinhaAgenda>((de, ate) =>
-          kommo
-            .from('amplimed')
-            .select(COLUNAS_AGENDA)
-            .ilike('Profissional', '%Rodolpho%')
-            .in('Cód paciente', codigos)
-            .range(de, ate)
-        )
-      : []
+    // A Amplimed deixa algumas linhas sem código de paciente (vazio no filtro
+    // derruba a consulta inteira): essas são buscadas pelo nome.
+    const codigos = [...new Set(cirurgias.map((c) => c['Cód paciente']).filter((c) => c != null))]
+    const nomesSemCodigo = [
+      ...new Set(cirurgias.filter((c) => c['Cód paciente'] == null && c.Paciente).map((c) => c.Paciente!)),
+    ]
+    const buscarAgenda = (coluna: string, valores: (string | number)[]) =>
+      valores.length
+        ? paginar<LinhaAgenda>((de, ate) =>
+            kommo
+              .from('amplimed')
+              .select(COLUNAS_AGENDA)
+              .ilike('Profissional', '%Rodolpho%')
+              .in(coluna, valores)
+              .range(de, ate)
+          )
+        : Promise.resolve([] as LinhaAgenda[])
+    const agenda = (
+      await Promise.all([buscarAgenda('Cód paciente', codigos), buscarAgenda('Paciente', nomesSemCodigo)])
+    ).flat()
 
     // Leads que têm jornada salva mas não têm etiqueta de protocolo
     const conhecidos = new Map<number, Lead>()
@@ -177,7 +186,8 @@ export async function GET(req: NextRequest) {
     for (const linha of agenda) {
       const data = dataDaAgenda(linha['Data e hora Agendada'])
       if (!data) continue
-      const codigo = String(linha['Cód paciente'])
+      // Agrupa pelo nome, que existe mesmo quando o código falta
+      const codigo = normalizar(linha.Paciente || '') || String(linha['Cód paciente'])
       const atual = porPaciente.get(codigo) ?? { nome: linha.Paciente || '', atendimentos: [] }
       atual.atendimentos.push({ data, procedimento: linha.Procedimento || '', status: linha.Status || '' })
       porPaciente.set(codigo, atual)

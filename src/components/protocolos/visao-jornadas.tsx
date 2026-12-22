@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, FileQuestion, Loader2, Search, ThumbsUp, X } from 'lucide-react'
 import { hojeBrasilia, lerJornada, resumirJornada, type ResumoJornada, type SecaoJornada, type Situacao, type StatusItem } from '@/lib/jornada'
+import { GraficosJornadas } from './graficos-jornadas'
 
 export type PacienteJornada = {
   chave: string
@@ -189,6 +190,13 @@ export function VisaoJornadas({ onBloqueado }: { onBloqueado: () => void }) {
   const [medico, setMedico] = useState('')
   const [busca, setBusca] = useState('')
   const [aberto, setAberto] = useState<string | null>(null)
+  const lista = useRef<HTMLDivElement>(null)
+
+  // Escolher uma situação no gráfico leva até a lista já filtrada
+  function escolherSituacao(s: Situacao | '') {
+    setFiltro(s)
+    if (s) lista.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   useEffect(() => {
     let vivo = true
@@ -242,32 +250,34 @@ export function VisaoJornadas({ onBloqueado }: { onBloqueado: () => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-5">
-        {SITUACOES.map((s) => {
-          const Icone = s.icone
-          const ativo = filtro === s.id
-          return (
-            <button
-              key={s.id}
-              onClick={() => setFiltro(ativo ? '' : s.id)}
-              aria-pressed={ativo}
-              className="rounded-2xl border bg-[var(--card)] p-4 text-left transition"
-              style={{ borderColor: ativo ? s.cor : 'var(--border)' }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-[var(--foreground)]">{s.rotulo}</span>
-                <span className="rounded-lg p-1.5" style={fundo(s.cor)}><Icone size={14} /></span>
-              </div>
-              <p className="mt-1 text-[26px] font-black" style={{ color: s.cor }}>
-                {doMedico.filter((f) => f.resumo.situacao === s.id).length}
-              </p>
-              <p className="text-[10px] font-bold text-[var(--muted-foreground)]">{s.explica}</p>
-            </button>
-          )
-        })}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <select
+          value={medico}
+          onChange={(e) => setMedico(e.target.value)}
+          aria-label="Filtrar por médico"
+          className="rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-bold text-[var(--foreground)]"
+        >
+          <option value="">Todos os médicos</option>
+          {medicos.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
+        {agendaAte && (
+          <span className="text-[11px] font-bold text-[var(--muted-foreground)]">
+            Agenda da Amplimed até {dataBr(agendaAte)}
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <GraficosJornadas
+        fichas={doMedico}
+        situacoes={SITUACOES}
+        hoje={hojeBrasilia()}
+        filtro={filtro}
+        onFiltro={escolherSituacao}
+      />
+
+      <div ref={lista} className="flex scroll-mt-20 flex-wrap items-center gap-2.5">
         <label className="flex min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2">
           <Search size={14} className="text-[var(--muted-foreground)]" />
           <input
@@ -277,19 +287,13 @@ export function VisaoJornadas({ onBloqueado }: { onBloqueado: () => void }) {
             className="w-full bg-transparent text-xs font-bold text-[var(--foreground)] outline-none"
           />
         </label>
-        <select
-          value={medico}
-          onChange={(e) => setMedico(e.target.value)}
-          className="rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-bold text-[var(--foreground)]"
-        >
-          <option value="">Todos os médicos</option>
-          {medicos.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
+        {filtro && (
+          <button onClick={() => setFiltro('')} className="flex items-center gap-1 rounded-xl bg-[var(--accent)] px-3 py-2 text-xs font-black text-white">
+            {SITUACOES.find((x) => x.id === filtro)?.rotulo} <X size={13} />
+          </button>
+        )}
         <span className="text-[11px] font-bold text-[var(--muted-foreground)]">
           {visiveis.length} paciente{visiveis.length === 1 ? '' : 's'}
-          {agendaAte ? ` · agenda da Amplimed até ${dataBr(agendaAte)}` : ''}
         </span>
       </div>
 
