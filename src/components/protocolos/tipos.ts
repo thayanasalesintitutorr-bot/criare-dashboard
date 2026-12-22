@@ -143,3 +143,11 @@ export function quantidadeDoItem(texto: string): number {
   const match = texto.match(REGEX_QUANTIDADE_ITEM)
   return match ? Number(match[1]) : 0
 }
+
+// Linhas de data a mostrar no item: o pacote contratado ou, se houver mais
+// datas lançadas (cortesias) ou um item único com data, todas as lançadas
+export function linhasDoItem(item: ChecklistItem): number {
+  const lancadas = item.ocorrencias?.length ?? 0
+  const contratadas = quantidadeDoItem(item.item)
+  return lancadas > 0 || contratadas > 1 ? Math.max(contratadas, lancadas) : 0
+}

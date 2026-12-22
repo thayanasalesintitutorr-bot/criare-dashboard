@@ -57,8 +57,10 @@ function statusDe(texto: string): StatusItem {
   return 'outro'
 }
 
-const REGEX_ITEM = /^\s*(\d{1,2})\s*[:.)-]\s*(.+)$/
-const REGEX_DATA = /(\d{1,2})\/(\d{1,2})\/(\d{4})/
+// Aceita "01: ..." e também "Dose 01: ...", "Protocolo 01: ..."
+const REGEX_ITEM = /^\s*(?:(?:dose|protocolo|consulta|sess[aã]o)\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/i
+// A equipe escreve o ano com 4 ou com 2 dígitos (21/09/2026 ou 21/09/26)
+const REGEX_DATA = /(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?!\d)/
 
 export function lerJornada(texto: string): SecaoJornada[] {
   const secoes: SecaoJornada[] = []
@@ -76,8 +78,9 @@ export function lerJornada(texto: string): SecaoJornada[] {
 
     const resto = item[2].trim()
     const d = resto.match(REGEX_DATA)
-    const data = d ? `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}` : null
-    const semData = d ? resto.replace(d[0], '').replace(/^[\s—–-]+/, '') : resto
+    const ano = d && (d[3].length === 2 ? `20${d[3]}` : d[3])
+    const data = d ? `${ano}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}` : null
+    const semData = d ? resto.replace(d[0], '').replace(/^[\s:—–-]+/, '') : resto
 
     atual.itens.push({
       numero: Number(item[1]),

@@ -30,7 +30,7 @@ import {
   diasEntre,
   hojeISO,
   etapaEfetiva,
-  quantidadeDoItem,
+  linhasDoItem,
 } from '@/components/protocolos/tipos'
 
 const inputClass =
@@ -479,7 +479,7 @@ function PainelDetalhePaciente({
   async function atualizarOcorrencia(itemIndex: number, ocIndex: number, patch: Partial<OcorrenciaChecklist>) {
     const checklist = paciente.checklist.map((item, i) => {
       if (i !== itemIndex) return item
-      const quantidade = quantidadeDoItem(item.item)
+      const quantidade = linhasDoItem(item)
       const atuais = Array.from(
         { length: quantidade },
         (_, idx): OcorrenciaChecklist => item.ocorrencias?.[idx] || { data: null, execucao: null }
@@ -705,7 +705,7 @@ function PainelDetalhePaciente({
         </h4>
         <div className="space-y-1.5">
           {paciente.checklist.map((item, i) => {
-            const quantidade = quantidadeDoItem(item.item)
+            const quantidade = linhasDoItem(item)
             return (
               <div key={i} className="rounded-xl bg-[var(--metric-card)] px-3 py-2">
                 <div className="flex items-center justify-between gap-2">
@@ -740,7 +740,7 @@ function PainelDetalhePaciente({
                   </button>
                 </div>
 
-                {quantidade > 1 && (
+                {quantidade > 0 && (
                   <div className="mt-2 space-y-1.5 border-t border-[color:var(--border)] pt-2">
                     {Array.from({ length: quantidade }, (_, ocIndex) => {
                       const oc = item.ocorrencias?.[ocIndex] || { data: null, execucao: null }
