@@ -17,7 +17,6 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
-  Search,
   Sun,
   User2,
   X,
@@ -492,10 +491,6 @@ function parseLocalDate(dateString?: string) {
                 </div>
               )}
             </div>
-
-            <button className="hidden rounded-[18px] bg-[var(--card)] p-3 transition-colors duration-200 hover:bg-[var(--metric-card)] mobile-h:inline-flex">
-              <Search size={18} />
-            </button>
 
             <div ref={notificationRef} className="relative">
               <button
