@@ -2,20 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  DndContext,
-  PointerSensor,
-  useDraggable,
-  useDroppable,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core'
-import {
-  Users,
-  CalendarClock,
-  AlertTriangle,
-  Clock,
-  TrendingUp,
   Lock,
   Settings2,
   UserPlus,
@@ -25,160 +11,27 @@ import {
   Check,
   Loader2,
   Pencil,
-  ClipboardCheck,
-  CheckCircle2,
-  Hourglass,
   ListChecks,
 } from 'lucide-react'
 import { useSetPageHeader } from '@/store/use-page-header'
 import { VisaoJornadas } from '@/components/protocolos/visao-jornadas'
 import { BarraProtocolos, type AbaProtocolos } from '@/components/protocolos/barra-protocolos'
-
-// ---------- Tipos ----------
-
-type Protocolo = {
-  id: string
-  nome: string
-  produtos_kommo: string[]
-  duracao_semanas: number
-  etapas: string[]
-  checklist_padrao: string[]
-  cor: string | null
-  ativo: boolean
-}
-
-type OcorrenciaChecklist = { data: string | null; execucao: 'agendado' | 'realizado' | null }
-type ChecklistItem = {
-  item: string
-  status: 'pendente' | 'concluido'
-  ocorrencias?: OcorrenciaChecklist[]
-}
-type Observacao = { texto: string; criado_em: string }
-
-type PacienteProtocolo = {
-  id: string
-  nome_paciente: string
-  protocolo_id: string | null
-  protocolo: { id: string; nome: string; duracao_semanas: number; cor: string | null; etapas: string[] } | null
-  medico: string | null
-  kommo_lead_id: number | null
-  data_inicio: string | null
-  semana_atual: number
-  etapa_atual: string | null
-  status: string
-  adesao_percent: number | null
-  ultimo_contato: string | null
-  proxima_acao: string | null
-  proxima_acao_responsavel: string | null
-  proxima_acao_prazo: string | null
-  proxima_acao_prioridade: string | null
-  saldo_contratado: number | null
-  saldo_realizado: number | null
-  checklist: ChecklistItem[]
-  observacoes: Observacao[]
-  ativo: boolean
-  atualizado_em: string
-}
-
-type VendaPendente = {
-  kommoLeadId: number
-  nomePaciente: string
-  medico: string | null
-  produto: string | null
-  valor: number | string | null
-  fechadoEm: string | null
-  protocoloId: string | null
-  protocoloNome: string | null
-}
-
-const ETAPAS_PADRAO = ['Onboarding', 'Em tratamento', 'Acompanhamento', 'Finalizado']
-
-const STATUS_OPCOES: { value: string; label: string }[] = [
-  { value: 'onboarding', label: 'Onboarding' },
-  { value: 'no_prazo', label: 'No prazo' },
-  { value: 'atrasado', label: 'Atrasado' },
-  { value: 'critico', label: 'Crítico' },
-  { value: 'finalizado', label: 'Finalizado' },
-]
-
-const PRIORIDADE_OPCOES = [
-  { value: 'baixa', label: 'Baixa' },
-  { value: 'media', label: 'Média' },
-  { value: 'alta', label: 'Alta' },
-]
-
-function statusInfo(status: string) {
-  switch (status) {
-    case 'no_prazo':
-      return { label: 'No prazo', className: 'bg-[var(--success)]/10 text-[var(--success)]' }
-    case 'atrasado':
-      return { label: 'Atrasado', className: 'bg-[var(--warning)]/10 text-[var(--warning)]' }
-    case 'critico':
-      return { label: 'Crítico', className: 'bg-[var(--danger)]/10 text-[var(--danger)]' }
-    case 'finalizado':
-      return { label: 'Finalizado', className: 'bg-[var(--muted-foreground)]/10 text-[var(--muted-foreground)]' }
-    default:
-      return { label: 'Onboarding', className: 'bg-[var(--accent)]/10 text-[var(--accent)]' }
-  }
-}
-
-function formatDate(iso: string | null) {
-  if (!iso) return '—'
-  const data = new Date(`${iso}T00:00:00`)
-  if (Number.isNaN(data.getTime())) return '—'
-  return data.toLocaleDateString('pt-BR')
-}
-
-function diasDesde(iso: string | null) {
-  if (!iso) return null
-  const data = new Date(`${iso}T00:00:00`)
-  if (Number.isNaN(data.getTime())) return null
-  return Math.floor((Date.now() - data.getTime()) / (1000 * 60 * 60 * 24))
-}
-
-function diasEntre(isoA: string | null, isoB: string | null) {
-  if (!isoA || !isoB) return null
-  const a = new Date(`${isoA}T00:00:00`)
-  const b = new Date(`${isoB}T00:00:00`)
-  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return null
-  return Math.round((b.getTime() - a.getTime()) / (1000 * 60 * 60 * 24))
-}
-
-function prazoFinalTratamento(paciente: PacienteProtocolo): Date | null {
-  if (!paciente.data_inicio || !paciente.protocolo?.duracao_semanas) return null
-  const inicio = new Date(`${paciente.data_inicio}T00:00:00`)
-  if (Number.isNaN(inicio.getTime())) return null
-  return new Date(inicio.getTime() + paciente.protocolo.duracao_semanas * 7 * 24 * 60 * 60 * 1000)
-}
-
-// Positivo = dias além do prazo, negativo = dias restantes, null = sem dados pra calcular
-function diasAposPrazo(paciente: PacienteProtocolo): number | null {
-  const prazo = prazoFinalTratamento(paciente)
-  if (!prazo) return null
-  return Math.floor((Date.now() - prazo.getTime()) / (1000 * 60 * 60 * 24))
-}
-
-function hojeISO() {
-  return new Date().toISOString().slice(0, 10)
-}
-
-function formatMoney(v: number | string | null) {
-  const n = Number(v || 0)
-  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
-}
-
-function etapaEfetiva(paciente: PacienteProtocolo, etapas: string[]) {
-  if (paciente.etapa_atual && etapas.includes(paciente.etapa_atual)) return paciente.etapa_atual
-  return etapas[0]
-}
-
-const REGEX_QUANTIDADE_ITEM =
-  /(\d+)\s*(sessões?|sessão|doses?|dose|consultas?|consulta|protocolos?|protocolo|unidades?|unidade|retoques?|retoque)/i
-
-function quantidadeDoItem(texto: string): number {
-  const match = texto.match(REGEX_QUANTIDADE_ITEM)
-  return match ? Number(match[1]) : 0
-}
+import { QuadroProtocolos } from '@/components/protocolos/quadro-protocolos'
+import {
+  type Protocolo,
+  type OcorrenciaChecklist,
+  type PacienteProtocolo,
+  type VendaPendente,
+  ETAPAS_PADRAO,
+  STATUS_OPCOES,
+  PRIORIDADE_OPCOES,
+  formatDate,
+  diasDesde,
+  diasEntre,
+  hojeISO,
+  etapaEfetiva,
+  quantidadeDoItem,
+} from '@/components/protocolos/tipos'
 
 const inputClass =
   'w-full rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-bold text-[var(--foreground)] outline-none focus:border-[var(--accent)]'
@@ -196,6 +49,7 @@ export default function ProtocolosPage() {
   const [protocolos, setProtocolos] = useState<Protocolo[]>([])
   const [pacientes, setPacientes] = useState<PacienteProtocolo[]>([])
   const [pacientesGlobal, setPacientesGlobal] = useState<PacienteProtocolo[]>([])
+  const [globaisCarregados, setGlobaisCarregados] = useState(false)
   const [vendasPendentes, setVendasPendentes] = useState<VendaPendente[]>([])
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
@@ -291,6 +145,7 @@ export default function ProtocolosPage() {
     const res = await fetch('/api/pacientes-protocolo')
     const json = await res.json().catch(() => ({}))
     if (json.ok) setPacientesGlobal(json.pacientes)
+    setGlobaisCarregados(true)
   }, [])
 
   const fetchVendasPendentes = useCallback(async () => {
@@ -314,9 +169,13 @@ export default function ProtocolosPage() {
   const protocolosAtivos = useMemo(() => protocolos.filter((p) => p.ativo), [protocolos])
 
   useEffect(() => {
-    if (protocoloSelecionadoId) return
-    if (protocolosAtivos.length > 0) setProtocoloSelecionadoId(protocolosAtivos[0].id)
-  }, [protocolosAtivos, protocoloSelecionadoId])
+    if (protocoloSelecionadoId || !globaisCarregados || protocolosAtivos.length === 0) return
+    const movimento = (id: string) =>
+      pacientesGlobal.filter((p) => p.protocolo_id === id && p.status !== 'finalizado').length +
+      vendasPendentes.filter((v) => v.protocoloId === id).length
+    const maisMovimentado = [...protocolosAtivos].sort((a, b) => movimento(b.id) - movimento(a.id))[0]
+    setProtocoloSelecionadoId(maisMovimentado.id)
+  }, [protocolosAtivos, protocoloSelecionadoId, globaisCarregados, pacientesGlobal, vendasPendentes])
 
   const protocoloSelecionado = useMemo(
     () => protocolos.find((p) => p.id === protocoloSelecionadoId) || null,
@@ -494,127 +353,26 @@ export default function ProtocolosPage() {
         </button>
       </BarraProtocolos>
 
-      <div className="grid gap-3 @md:grid-cols-2 @lg:grid-cols-4">
-        <KpiMini icon={ClipboardCheck} label="Protocolos vendidos" value={kpis.vendidos} accent="blue" />
-        <KpiMini icon={Hourglass} label="Pendentes confirmação" value={kpis.pendentesConfirmacao} accent="red" />
-        <KpiMini icon={Users} label="Ainda ativos" value={kpis.ativos} accent="green" />
-        <KpiMini icon={CheckCircle2} label="Encerrados" value={kpis.encerrados} accent="purple" />
-        <KpiMini icon={CalendarClock} label="Ação prevista hoje" value={kpis.acaoHoje} accent="purple" />
-        <KpiMini icon={AlertTriangle} label="Em atenção" value={kpis.emAtencao} accent="red" />
-        <KpiMini icon={Clock} label="Sem contato 7+ dias" value={kpis.semContato} accent="yellow" />
-        <KpiMini icon={TrendingUp} label="Adesão média" value={`${kpis.adesaoMedia}%`} accent="green" />
-      </div>
-
-      <div className="dashboard-section">
-        {protocolosAtivos.length === 0 ? (
-          <p className="py-6 text-center text-xs font-semibold text-[var(--muted-foreground)]">
-            Nenhum protocolo cadastrado ainda. Use &ldquo;Gerenciar protocolos&rdquo; para criar o primeiro.
-          </p>
-        ) : (
-          <>
-            <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
-              {protocolosAtivos.map((p) => {
-                const ativos = ativosPorProtocolo.get(p.id) || 0
-                const pendentes = pendentesPorProtocolo.get(p.id) || 0
-                const selecionado = p.id === protocoloSelecionadoId
-                return (
-                  <button
-                    key={p.id}
-                    onClick={() => setProtocoloSelecionadoId(p.id)}
-                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-black transition ${
-                      selecionado
-                        ? 'bg-[var(--accent)] text-white'
-                        : 'bg-[var(--metric-card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
-                    }`}
-                  >
-                    {p.nome}
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                        selecionado ? 'bg-white/20 text-white' : 'bg-[var(--accent)]/15 text-[var(--accent)]'
-                      }`}
-                    >
-                      {ativos}
-                    </span>
-                    {pendentes > 0 && (
-                      <span
-                        title={`${pendentes} venda(s) pendente(s) de confirmar`}
-                        className="rounded-full bg-[var(--danger)] px-1.5 py-0.5 text-[10px] font-black text-white"
-                      >
-                        {pendentes}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-
-            {protocoloSelecionado && (
-              <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-[var(--metric-card)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--muted-foreground)]">
-                <span>
-                  Jornada:{' '}
-                  <span className="text-[var(--foreground)]">
-                    {(protocoloSelecionado.etapas.length ? protocoloSelecionado.etapas : ETAPAS_PADRAO).join(' → ')}
-                  </span>
-                </span>
-                {protocoloSelecionado.produtos_kommo.length > 0 && (
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    Produtos Kommo:
-                    {protocoloSelecionado.produtos_kommo.map((produto) => (
-                      <span
-                        key={produto}
-                        className="rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]"
-                      >
-                        {produto}
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </div>
-            )}
-
-            <div className="mb-4 grid gap-2.5 @sm:grid-cols-2">
-              <select value={filtroMedico} onChange={(e) => setFiltroMedico(e.target.value)} className={inputClass}>
-                <option value="">Todos os médicos</option>
-                {medicosDisponiveis.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-
-              <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className={inputClass}>
-                <option value="">Todos os status</option>
-                {STATUS_OPCOES.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {erro && (
-              <p className="mb-3 rounded-xl bg-[var(--danger)]/10 px-3 py-2 text-xs font-bold text-[var(--danger)]">
-                {erro}
-              </p>
-            )}
-
-            {carregando ? (
-              <div className="flex items-center justify-center py-16 text-[var(--muted-foreground)]">
-                <Loader2 className="animate-spin" size={20} />
-              </div>
-            ) : protocoloSelecionado ? (
-              <QuadroKanban
-                protocolo={protocoloSelecionado}
-                pacientes={pacientes}
-                vendasPendentes={vendasPendentesDoProtocolo}
-                onMoverEtapa={(pacienteId, novaEtapa) => atualizarPaciente(pacienteId, { etapaAtual: novaEtapa })}
-                onSelecionarPaciente={setPacienteSelecionado}
-                onConfirmarVenda={criarAcompanhamentoDaVenda}
-              />
-            ) : null}
-          </>
-        )}
-      </div>
+      <QuadroProtocolos
+        protocolos={protocolosAtivos}
+        selecionadoId={protocoloSelecionadoId}
+        onSelecionar={setProtocoloSelecionadoId}
+        pacientes={pacientes}
+        ativos={ativosPorProtocolo}
+        pendentes={pendentesPorProtocolo}
+        vendas={vendasPendentesDoProtocolo}
+        kpis={kpis}
+        medicos={medicosDisponiveis}
+        filtroMedico={filtroMedico}
+        onFiltroMedico={setFiltroMedico}
+        filtroStatus={filtroStatus}
+        onFiltroStatus={setFiltroStatus}
+        carregando={carregando}
+        erro={erro}
+        onMoverEtapa={(pacienteId, novaEtapa) => atualizarPaciente(pacienteId, { etapaAtual: novaEtapa })}
+        onAbrirPaciente={setPacienteSelecionado}
+        onConfirmarVenda={criarAcompanhamentoDaVenda}
+      />
       </>
       )}
 
@@ -649,219 +407,7 @@ export default function ProtocolosPage() {
   )
 }
 
-// ---------- Kanban ----------
-
-function QuadroKanban({
-  protocolo,
-  pacientes,
-  vendasPendentes,
-  onMoverEtapa,
-  onSelecionarPaciente,
-  onConfirmarVenda,
-}: {
-  protocolo: Protocolo
-  pacientes: PacienteProtocolo[]
-  vendasPendentes: VendaPendente[]
-  onMoverEtapa: (pacienteId: string, novaEtapa: string) => void
-  onSelecionarPaciente: (p: PacienteProtocolo) => void
-  onConfirmarVenda: (venda: VendaPendente) => void
-}) {
-  const etapas = protocolo.etapas.length > 0 ? protocolo.etapas : ETAPAS_PADRAO
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event
-    if (!over) return
-    const novaEtapa = String(over.id)
-    const pacienteId = String(active.id)
-    const paciente = pacientes.find((p) => p.id === pacienteId)
-    if (paciente && etapaEfetiva(paciente, etapas) !== novaEtapa) {
-      onMoverEtapa(pacienteId, novaEtapa)
-    }
-  }
-
-  return (
-    <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-      <div className="flex gap-3 overflow-x-auto pb-2">
-        {etapas.map((etapa, i) => (
-          <ColunaKanban
-            key={etapa}
-            etapa={etapa}
-            pacientes={pacientes.filter((p) => etapaEfetiva(p, etapas) === etapa)}
-            vendasPendentes={i === 0 ? vendasPendentes : []}
-            onSelecionarPaciente={onSelecionarPaciente}
-            onConfirmarVenda={onConfirmarVenda}
-          />
-        ))}
-      </div>
-    </DndContext>
-  )
-}
-
-function ColunaKanban({
-  etapa,
-  pacientes,
-  vendasPendentes,
-  onSelecionarPaciente,
-  onConfirmarVenda,
-}: {
-  etapa: string
-  pacientes: PacienteProtocolo[]
-  vendasPendentes: VendaPendente[]
-  onSelecionarPaciente: (p: PacienteProtocolo) => void
-  onConfirmarVenda: (venda: VendaPendente) => void
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: etapa })
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={`w-[260px] shrink-0 rounded-[16px] border p-2.5 transition-colors ${
-        isOver ? 'border-[var(--accent)] bg-[var(--accent)]/5' : 'border-[color:var(--border)] bg-[var(--background)]'
-      }`}
-    >
-      <div className="mb-2.5 flex items-center justify-between px-1">
-        <h4 className="truncate text-[11px] font-black uppercase tracking-wide text-[var(--foreground)]">{etapa}</h4>
-        <span className="shrink-0 rounded-full bg-[var(--metric-card)] px-2 py-0.5 text-[10px] font-black text-[var(--muted-foreground)]">
-          {pacientes.length}
-        </span>
-      </div>
-      <div className="space-y-2">
-        {vendasPendentes.map((v) => (
-          <CardVendaPendenteKanban key={v.kommoLeadId} venda={v} onConfirmar={() => onConfirmarVenda(v)} />
-        ))}
-        {pacientes.map((p) => (
-          <CardPacienteKanban key={p.id} paciente={p} onClick={() => onSelecionarPaciente(p)} />
-        ))}
-        {pacientes.length === 0 && vendasPendentes.length === 0 && (
-          <p className="px-1 py-6 text-center text-[10px] font-semibold text-[var(--muted-foreground)]">
-            Arraste um paciente aqui
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function CardVendaPendenteKanban({ venda, onConfirmar }: { venda: VendaPendente; onConfirmar: () => void }) {
-  return (
-    <div className="rounded-xl border border-dashed border-[var(--accent)]/40 bg-[var(--accent)]/5 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-black text-[var(--foreground)]">{venda.nomePaciente}</p>
-        <span className="shrink-0 rounded-full bg-[var(--metric-card)] px-1.5 py-0.5 text-[9px] font-black text-[var(--muted-foreground)]">
-          #{venda.kommoLeadId}
-        </span>
-      </div>
-      <p className="mt-0.5 truncate text-[10px] font-semibold text-[var(--muted-foreground)]">{venda.produto}</p>
-      <div className="mt-1.5 space-y-0.5 text-[10px] font-semibold text-[var(--muted-foreground)]">
-        <p className="truncate">
-          Médico: <span className="text-[var(--foreground)]">{venda.medico || 'sem médico'}</span>
-        </p>
-        <p className="truncate">
-          Fechamento:{' '}
-          <span className="text-[var(--foreground)]">{formatDate(venda.fechadoEm?.slice(0, 10) || null)}</span>
-        </p>
-        <p className="truncate">
-          Valor: <span className="text-[var(--foreground)]">{formatMoney(venda.valor)}</span>
-        </p>
-      </div>
-      <button
-        onClick={onConfirmar}
-        className="mt-2 w-full rounded-lg bg-[var(--accent)] px-2 py-1.5 text-[10px] font-black text-white transition hover:brightness-110"
-      >
-        Confirmar acompanhamento
-      </button>
-    </div>
-  )
-}
-
-function CardPacienteKanban({ paciente, onClick }: { paciente: PacienteProtocolo; onClick: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: paciente.id })
-  const info = statusInfo(paciente.status)
-  const atraso = paciente.status !== 'finalizado' ? diasAposPrazo(paciente) : null
-  const style = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 10 }
-    : undefined
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      {...listeners}
-      {...attributes}
-      onClick={onClick}
-      className={`cursor-grab touch-none rounded-xl border border-[color:var(--border)] bg-[var(--card)] p-3 transition active:cursor-grabbing ${
-        isDragging ? 'opacity-40' : 'hover:border-[var(--accent)]/40'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-black text-[var(--foreground)]">{paciente.nome_paciente}</p>
-        {paciente.kommo_lead_id && (
-          <span className="shrink-0 rounded-full bg-[var(--metric-card)] px-1.5 py-0.5 text-[9px] font-black text-[var(--muted-foreground)]">
-            #{paciente.kommo_lead_id}
-          </span>
-        )}
-      </div>
-      <p className="mt-0.5 truncate text-[10px] font-semibold text-[var(--muted-foreground)]">
-        {paciente.medico || 'sem médico'}
-      </p>
-      {paciente.proxima_acao && (
-        <p className="mt-1.5 truncate text-[10px] font-semibold text-[var(--accent)]">→ {paciente.proxima_acao}</p>
-      )}
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-black ${info.className}`}>
-          {info.label}
-        </span>
-        {atraso !== null && atraso > 0 && (
-          <span className="inline-block rounded-full bg-[var(--danger)] px-2 py-0.5 text-[9px] font-black text-white">
-            {atraso}d atrasado
-          </span>
-        )}
-      </div>
-    </div>
-  )
-}
-
 // ---------- Subcomponentes ----------
-
-function KpiMini({
-  icon: Icon,
-  label,
-  value,
-  accent,
-}: {
-  icon: React.ComponentType<{ size?: number }>
-  label: string
-  value: string | number
-  accent: 'blue' | 'purple' | 'red' | 'yellow' | 'green'
-}) {
-  const colors: Record<string, string> = {
-    blue: 'text-[var(--accent)] bg-[var(--accent)]/10',
-    purple: 'text-violet-400 bg-violet-400/10',
-    red: 'text-[var(--danger)] bg-[var(--danger)]/10',
-    yellow: 'text-[var(--warning)] bg-[var(--warning)]/10',
-    green: 'text-[var(--success)] bg-[var(--success)]/10',
-  }
-  const barColors: Record<string, string> = {
-    blue: 'bg-[var(--accent)]',
-    purple: 'bg-violet-400',
-    red: 'bg-[var(--danger)]',
-    yellow: 'bg-[var(--warning)]',
-    green: 'bg-[var(--success)]',
-  }
-  return (
-    <div className="metric-card relative overflow-hidden">
-      <div className={`absolute inset-x-0 top-0 h-[3px] ${barColors[accent]}`} />
-      <div className="flex items-center justify-between">
-        <p className="metric-label">{label}</p>
-        <div className={`rounded-[10px] p-2 ${colors[accent]}`}>
-          <Icon size={14} />
-        </div>
-      </div>
-      <h3 className="metric-value text-2xl">{value}</h3>
-    </div>
-  )
-}
 
 function PainelDetalhePaciente({
   paciente,

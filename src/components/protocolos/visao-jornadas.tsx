@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CalendarClock, CalendarDays, CheckCircle2, ExternalLink, FileQuestion, Loader2, Search, Stethoscope, ThumbsUp, X } from 'lucide-react'
 import { hojeBrasilia, lerJornada, resumirJornada, type ResumoJornada, type SecaoJornada, type Situacao, type StatusItem } from '@/lib/jornada'
 import { GraficosJornadas } from './graficos-jornadas'
+import { agruparPorProtocolo, CartoesProtocolo, Gaveta } from './saude-protocolos'
 
 export type PacienteJornada = {
   chave: string
@@ -196,6 +197,7 @@ export function VisaoJornadas({
   const [medico, setMedico] = useState('')
   const [busca, setBusca] = useState('')
   const [aberto, setAberto] = useState<string | null>(null)
+  const [grupo, setGrupo] = useState<{ titulo: string; chaves: string[] } | null>(null)
   const lista = useRef<HTMLDivElement>(null)
 
   // Escolher uma situação no gráfico leva até a lista já filtrada
@@ -233,13 +235,19 @@ export function VisaoJornadas({
 
   const doMedico = fichas.filter((f) => !medico || f.medico === medico)
   const ordem = SITUACOES.map((s) => s.id)
-  const visiveis = doMedico
-    .filter((f) => !filtro || f.resumo.situacao === filtro)
-    .filter((f) => !busca || f.nome.toLowerCase().includes(busca.toLowerCase()))
-    .sort(
-      (a, b) =>
-        ordem.indexOf(a.resumo.situacao) - ordem.indexOf(b.resumo.situacao) || a.nome.localeCompare(b.nome)
-    )
+  const porUrgencia = (a: Ficha, b: Ficha) =>
+    ordem.indexOf(a.resumo.situacao) - ordem.indexOf(b.resumo.situacao) || a.nome.localeCompare(b.nome)
+
+  const termo = busca.trim().toLowerCase()
+  const protocolos = agruparPorProtocolo(doMedico)
+  const protocolosVisiveis = protocolos.filter(
+    ([nome, lista]) => !termo || nome.toLowerCase().includes(termo) || lista.some((f) => f.nome.toLowerCase().includes(termo))
+  )
+  const encontrados = termo
+    ? doMedico.filter((f) => f.nome.toLowerCase().includes(termo) && (!filtro || f.resumo.situacao === filtro)).sort(porUrgencia)
+    : []
+  const doGrupo = grupo ? fichas.filter((f) => grupo.chaves.includes(f.chave)).sort(porUrgencia) : []
+  const abrirGrupo = (titulo: string, lista: Ficha[]) => setGrupo({ titulo, chaves: lista.map((f) => f.chave) })
   const selecionada = fichas.find((f) => f.chave === aberto)
 
   if (erro) {
@@ -295,38 +303,63 @@ export function VisaoJornadas({
         hoje={hojeBrasilia()}
         filtro={filtro}
         onFiltro={escolherSituacao}
+        medico={medico}
+        onAbrir={abrirGrupo}
       />
 
-      <div ref={lista} className="flex scroll-mt-20 flex-wrap items-center gap-2.5">
-        <label className="flex min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2">
-          <Search size={14} className="text-[var(--muted-foreground)]" />
-          <input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar paciente"
-            className="w-full bg-transparent text-xs font-bold text-[var(--foreground)] outline-none"
-          />
-        </label>
-        {filtro && (
-          <button onClick={() => setFiltro('')} className="flex items-center gap-1 rounded-xl bg-[var(--accent)] px-3 py-2 text-xs font-black text-white">
-            {SITUACOES.find((x) => x.id === filtro)?.rotulo} <X size={13} />
-          </button>
-        )}
-        <span className="text-[11px] font-bold text-[var(--muted-foreground)]">
-          {visiveis.length} paciente{visiveis.length === 1 ? '' : 's'}
-        </span>
+      <div ref={lista} className="flex scroll-mt-20 flex-wrap items-end justify-between gap-3 pt-2">
+        <div>
+          <h3 className="text-[18px] font-black text-[var(--foreground)]">Saúde por protocolo</h3>
+          <p className="text-[11px] font-bold text-[var(--muted-foreground)]">
+            {protocolosVisiveis.length} protocolo{protocolosVisiveis.length === 1 ? '' : 's'}
+            {medico ? ` de ${medico}` : ''} · clique para ver os pacientes. Quem tem dois protocolos conta nos dois.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {filtro && (
+            <button onClick={() => setFiltro('')} className="flex items-center gap-1 rounded-xl bg-[var(--accent)] px-3 py-2 text-xs font-black text-white">
+              {SITUACOES.find((x) => x.id === filtro)?.rotulo} <X size={13} />
+            </button>
+          )}
+          <label className="flex min-w-[240px] items-center gap-2 rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-3 py-2 focus-within:border-[var(--accent)]">
+            <Search size={14} className="text-[var(--muted-foreground)]" />
+            <input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar protocolo ou paciente"
+              className="w-full bg-transparent text-xs font-bold text-[var(--foreground)] outline-none"
+            />
+          </label>
+        </div>
       </div>
 
-      {visiveis.length === 0 ? (
-        <p className="py-10 text-center text-xs font-semibold text-[var(--muted-foreground)]">
-          Nenhum paciente neste filtro.
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @lg:grid-cols-3">
-          {visiveis.map((f) => (
+      <CartoesProtocolo
+        grupos={protocolosVisiveis}
+        situacoes={SITUACOES}
+        filtro={filtro}
+        onAbrir={(nome, lista) => {
+          const situacao = SITUACOES.find((x) => x.id === filtro)
+          abrirGrupo(situacao ? `${nome} · ${situacao.rotulo}` : nome, lista)
+        }}
+      />
+
+      {encontrados.length > 0 && (
+        <>
+          <h3 className="pt-2 text-[14px] font-black text-[var(--foreground)]">Pacientes encontrados</h3>
+          <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @lg:grid-cols-3">
+            {encontrados.map((f) => (
+              <Cartao key={f.chave} ficha={f} onClick={() => setAberto(f.chave)} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {grupo && (
+        <Gaveta titulo={grupo.titulo} total={doGrupo.length} onClose={() => setGrupo(null)}>
+          {doGrupo.map((f) => (
             <Cartao key={f.chave} ficha={f} onClick={() => setAberto(f.chave)} />
           ))}
-        </div>
+        </Gaveta>
       )}
 
       {selecionada && <Detalhe ficha={selecionada} onClose={() => setAberto(null)} />}

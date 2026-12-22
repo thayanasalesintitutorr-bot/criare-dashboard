@@ -5,16 +5,13 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { animate, motion } from 'framer-motion'
-import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { LucideIcon } from 'lucide-react'
 import type { ResumoJornada, SecaoJornada, Situacao } from '@/lib/jornada'
+import { agruparPorProtocolo, corNoGrafico } from './saude-protocolos'
 
 export type SituacaoInfo = { id: Situacao; rotulo: string; explica: string; cor: string; icone: LucideIcon }
-type Dado = { medico: string | null; secoes: SecaoJornada[]; resumo: ResumoJornada }
-
-// "Sem jornada" é ausência de dado, então fica em cinza claro
-const corNoGrafico = (s: SituacaoInfo) =>
-  s.id === 'sem_jornada' ? 'color-mix(in srgb, var(--muted-foreground) 35%, transparent)' : s.cor
+type Dado = { chave: string; medico: string | null; produtos: string[]; ehPrevia: boolean; secoes: SecaoJornada[]; resumo: ResumoJornada }
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -204,49 +201,31 @@ function LinhaDoTempo({ fichas, hoje }: { fichas: Dado[]; hoje: string }) {
     else if (item.status === 'agendada') m[item.data! < hoje ? 'atraso' : 'marcados']++
   }
 
+  const atual = meses[5]
+
   return (
     <>
+      <p className="mb-3 rounded-xl bg-[var(--background)] px-3 py-2 text-[12px] font-bold text-[var(--foreground)]">
+        Neste mês: <b>{atual.feitos}</b> já feitos, <b>{atual.marcados}</b> ainda marcados e{' '}
+        <b style={{ color: atual.atraso ? 'var(--danger)' : undefined }}>{atual.atraso}</b> com falta ou sem baixa.
+      </p>
       <Legenda itens={[...SERIES]} />
-      <div className="h-[230px]">
+      <div className="h-[210px]">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={meses} margin={{ top: 16, right: 10, left: 0, bottom: 0 }}>
-            <defs>
-              {SERIES.map((s) => (
-                <linearGradient key={s.id} id={`onda-${s.id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" style={{ stopColor: s.cor, stopOpacity: 0.38 }} />
-                  <stop offset="100%" style={{ stopColor: s.cor, stopOpacity: 0 }} />
-                </linearGradient>
-              ))}
-            </defs>
+          <BarChart data={meses} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="nome" tickLine={false} axisLine={false} tick={{ fontSize: 11, fontWeight: 700, fill: 'var(--muted-foreground)' }} />
             <YAxis width={30} allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fontWeight: 700, fill: 'var(--muted-foreground)' }} />
             <Tooltip
-              cursor={{ stroke: 'var(--muted-foreground)', strokeWidth: 1 }}
+              cursor={{ fill: 'color-mix(in srgb, var(--accent) 8%, transparent)' }}
               contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12, fontWeight: 700 }}
               labelStyle={{ color: 'var(--foreground)' }}
               itemStyle={{ color: 'var(--foreground)' }}
             />
-            <ReferenceLine
-              x={meses[5].nome}
-              stroke="var(--muted-foreground)"
-              strokeDasharray="6 4"
-              label={{ value: 'hoje', position: 'top', fontSize: 10, fontWeight: 800, fill: 'var(--muted-foreground)' }}
-            />
             {SERIES.map((s) => (
-              <Area
-                key={s.id}
-                type="monotone"
-                dataKey={s.id}
-                name={s.rotulo}
-                stroke={s.cor}
-                strokeWidth={2.5}
-                fill={`url(#onda-${s.id})`}
-                dot={{ r: 4, fill: s.cor, stroke: 'var(--card)', strokeWidth: 2 }}
-                activeDot={{ r: 6, fill: s.cor, stroke: 'var(--card)', strokeWidth: 2 }}
-              />
+              <Bar key={s.id} dataKey={s.id} name={s.rotulo} stackId="mes" fill={s.cor} stroke="var(--card)" strokeWidth={2} maxBarSize={24} radius={[4, 4, 0, 0]} />
             ))}
-          </AreaChart>
+          </BarChart>
         </ResponsiveContainer>
       </div>
     </>
@@ -254,60 +233,79 @@ function LinhaDoTempo({ fichas, hoje }: { fichas: Dado[]; hoje: string }) {
 }
 
 const FAIXAS = [
-  { rotulo: 'Não começou', cabe: (p: number) => p === 0 },
-  { rotulo: 'Até 25%', cabe: (p: number) => p > 0 && p <= 25 },
-  { rotulo: 'Até 50%', cabe: (p: number) => p > 25 && p <= 50 },
-  { rotulo: 'Até 75%', cabe: (p: number) => p > 50 && p <= 75 },
-  { rotulo: 'Quase lá', cabe: (p: number) => p > 75 && p < 100 },
-  { rotulo: 'Completo', cabe: (p: number) => p === 100 },
+  { rotulo: 'Ainda não começaram', detalhe: 'nenhum atendimento feito', cabe: (p: number) => p === 0 },
+  { rotulo: 'Começando', detalhe: 'fizeram até 25%', cabe: (p: number) => p > 0 && p <= 25 },
+  { rotulo: 'Até a metade', detalhe: 'fizeram de 26% a 50%', cabe: (p: number) => p > 25 && p <= 50 },
+  { rotulo: 'Passaram da metade', detalhe: 'fizeram de 51% a 75%', cabe: (p: number) => p > 50 && p <= 75 },
+  { rotulo: 'Reta final', detalhe: 'fizeram mais de 75%, falta pouco', cabe: (p: number) => p > 75 && p < 100 },
+  { rotulo: 'Completaram tudo', detalhe: '100% feito', cabe: (p: number) => p === 100 },
 ]
 
-function Progresso({ fichas }: { fichas: Dado[] }) {
-  const percentuais = fichas
-    .filter((f) => f.resumo.total > 0 && f.resumo.situacao !== 'cancelada')
-    .map((f) => (f.resumo.feitos / f.resumo.total) * 100)
-  const colunas = FAIXAS.map((f) => ({ rotulo: f.rotulo, qtd: percentuais.filter(f.cabe).length }))
-  const maior = Math.max(1, ...colunas.map((c) => c.qtd))
+function Progresso<T extends Dado>({ fichas, onAbrir }: { fichas: T[]; onAbrir: (titulo: string, lista: T[]) => void }) {
+  const comJornada = fichas.filter((f) => f.resumo.total > 0 && f.resumo.situacao !== 'cancelada')
+  const semJornada = fichas.filter((f) => f.resumo.total === 0 && f.resumo.situacao !== 'cancelada').length
+  const linhas = FAIXAS.map((faixa) => ({
+    ...faixa,
+    lista: comJornada.filter((f) => faixa.cabe((f.resumo.feitos / f.resumo.total) * 100)),
+  }))
+  const maior = Math.max(1, ...linhas.map((l) => l.lista.length))
 
   return (
-    <div className="flex h-[190px] items-end gap-2 border-b border-[color:var(--border)]">
-      {colunas.map((c, i) => (
-        <div key={c.rotulo} title={`${c.rotulo}: ${c.qtd} paciente(s)`} className="group flex h-full flex-1 flex-col items-center justify-end">
-          <span className="mb-1 text-[14px] font-black text-[var(--foreground)]">{c.qtd}</span>
-          <motion.div
-            initial={{ height: 0 }}
-            animate={{ height: `${(c.qtd / maior) * 68}%` }}
-            transition={{ delay: i * 0.07, duration: 0.6, ease: 'easeOut' }}
-            className="w-6 rounded-t bg-gradient-to-t from-[#6D4AD0] to-[#A585F5] transition-[filter] group-hover:brightness-110"
-          />
-          <span className="h-8 pt-1.5 text-center text-[10px] font-bold leading-tight text-[var(--muted-foreground)]">{c.rotulo}</span>
-        </div>
+    <div className="space-y-1">
+      {linhas.map((l, i) => (
+        <button
+          key={l.rotulo}
+          disabled={!l.lista.length}
+          onClick={() => onAbrir(l.rotulo, l.lista)}
+          className="flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition enabled:hover:bg-[var(--background)] disabled:opacity-50"
+        >
+          <span className="w-[44%] min-w-0">
+            <span className="block text-[12px] font-black text-[var(--foreground)]">{l.rotulo}</span>
+            <span className="block text-[10px] font-bold text-[var(--muted-foreground)]">{l.detalhe}</span>
+          </span>
+          <span className="flex-1">
+            <motion.span
+              initial={{ width: 0 }}
+              animate={{ width: `${(l.lista.length / maior) * 100}%` }}
+              transition={{ delay: i * 0.06, duration: 0.6, ease: 'easeOut' }}
+              className="block h-3.5 rounded-r bg-gradient-to-r from-[#6D4AD0] to-[#A585F5]"
+            />
+          </span>
+          <span className="w-8 text-right text-[15px] font-black text-[var(--foreground)]">{l.lista.length}</span>
+        </button>
       ))}
+      {semJornada > 0 && (
+        <p className="pt-2 text-[10px] font-bold text-[var(--muted-foreground)]">
+          Fora desta conta: {semJornada} paciente{semJornada === 1 ? '' : 's'} sem jornada preenchida.
+        </p>
+      )}
     </div>
   )
 }
 
-function PorMedico({ fichas, situacoes }: { fichas: Dado[]; situacoes: SituacaoInfo[] }) {
-  const grupos = new Map<string, Dado[]>()
-  for (const f of fichas) {
-    if (f.resumo.situacao === 'cancelada') continue
-    const nome = f.medico || 'Sem médico'
-    grupos.set(nome, [...(grupos.get(nome) ?? []), f])
-  }
-  const linhas = [...grupos].sort((a, b) => b[1].length - a[1].length).slice(0, 5)
-  const maior = Math.max(1, ...linhas.map(([, l]) => l.length))
+// Uma barra por grupo (médico ou protocolo), dividida pela situação dos pacientes
+function BarrasPorGrupo<T extends Dado>({
+  grupos,
+  situacoes,
+  onAbrir,
+}: {
+  grupos: [string, T[]][]
+  situacoes: SituacaoInfo[]
+  onAbrir: (titulo: string, lista: T[]) => void
+}) {
+  const maior = Math.max(1, ...grupos.map(([, l]) => l.length))
 
   return (
     <>
       <Legenda itens={situacoes.map((s) => ({ rotulo: s.rotulo, cor: corNoGrafico(s) }))} />
-      <div className="space-y-3">
-        {linhas.map(([nome, lista]) => (
-          <div key={nome}>
-            <div className="mb-1 flex justify-between gap-2 text-[11px] font-black text-[var(--foreground)]">
+      <div className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
+        {grupos.map(([nome, lista]) => (
+          <button key={nome} onClick={() => onAbrir(nome, lista)} className="block w-full rounded-lg px-1 py-1 text-left transition hover:bg-[var(--background)]">
+            <span className="mb-1 flex justify-between gap-2 text-[11px] font-black text-[var(--foreground)]">
               <span className="truncate">{nome}</span>
               <span>{lista.length}</span>
-            </div>
-            <motion.div
+            </span>
+            <motion.span
               initial={{ width: 0 }}
               animate={{ width: `${(lista.length / maior) * 100}%` }}
               transition={{ duration: 0.7, ease: 'easeOut' }}
@@ -315,26 +313,38 @@ function PorMedico({ fichas, situacoes }: { fichas: Dado[]; situacoes: SituacaoI
             >
               {situacoes.map((s) => {
                 const qtd = lista.filter((f) => f.resumo.situacao === s.id).length
-                return qtd ? (
-                  <div key={s.id} title={`${s.rotulo}: ${qtd}`} style={{ flexGrow: qtd, backgroundColor: corNoGrafico(s) }} className="hover:brightness-110" />
-                ) : null
+                return qtd ? <span key={s.id} title={`${s.rotulo}: ${qtd}`} style={{ flexGrow: qtd, backgroundColor: corNoGrafico(s) }} /> : null
               })}
-            </motion.div>
-          </div>
+            </motion.span>
+          </button>
         ))}
       </div>
     </>
   )
 }
 
-export function GraficosJornadas({
+function porMedico<T extends Dado>(fichas: T[]): [string, T[]][] {
+  const grupos = new Map<string, T[]>()
+  for (const f of fichas) {
+    if (f.resumo.situacao === 'cancelada') continue
+    const nome = f.medico || 'Sem médico'
+    grupos.set(nome, [...(grupos.get(nome) ?? []), f])
+  }
+  return [...grupos].sort((a, b) => b[1].length - a[1].length)
+}
+
+export function GraficosJornadas<T extends Dado>({
   fichas,
   situacoes,
   hoje,
   filtro,
   onFiltro,
+  medico,
+  onAbrir,
 }: {
-  fichas: Dado[]
+  medico: string
+  onAbrir: (titulo: string, lista: T[]) => void
+  fichas: T[]
   situacoes: SituacaoInfo[]
   hoje: string
   filtro: Situacao | ''
@@ -348,18 +358,24 @@ export function GraficosJornadas({
         <Quadro titulo="Saúde dos protocolos" apoio="Clique numa situação para ver quem são" className="@4xl:col-span-2">
           <Anel fichas={fichas} situacoes={situacoes} filtro={filtro} onFiltro={onFiltro} />
         </Quadro>
-        <Quadro titulo="Ritmo de atendimentos" apoio="Por mês, segundo as jornadas registradas" className="@4xl:col-span-3">
+        <Quadro titulo="Atendimentos por mês" apoio="Sessões, consultas e retornos das jornadas. Mostra volume, não quem vai bem" className="@4xl:col-span-3">
           <LinhaDoTempo fichas={fichas} hoje={hoje} />
         </Quadro>
       </div>
 
       <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2">
-        <Quadro titulo="Quanto do protocolo já foi feito" apoio="Pacientes com jornada, por etapa cumprida">
-          <Progresso fichas={fichas} />
+        <Quadro titulo="Em que etapa os pacientes estão" apoio="Quanto do protocolo cada um já cumpriu. Clique para ver os nomes">
+          <Progresso fichas={fichas} onAbrir={onAbrir} />
         </Quadro>
-        <Quadro titulo="Situação por médico" apoio="Quantos pacientes cada um tem, e como estão">
-          <PorMedico fichas={fichas} situacoes={situacoes} />
-        </Quadro>
+        {medico ? (
+          <Quadro titulo="Saúde de cada protocolo" apoio={`Protocolos de ${medico}`}>
+            <BarrasPorGrupo grupos={agruparPorProtocolo(fichas)} situacoes={situacoes} onAbrir={onAbrir} />
+          </Quadro>
+        ) : (
+          <Quadro titulo="Situação por médico" apoio="Quantos pacientes cada um tem, e como estão">
+            <BarrasPorGrupo grupos={porMedico(fichas)} situacoes={situacoes} onAbrir={onAbrir} />
+          </Quadro>
+        )}
       </div>
     </div>
   )
